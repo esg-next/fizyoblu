@@ -10,17 +10,24 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Database Configuration (PostgreSQL / SQLite auto-detection)
 var rawConn = Environment.GetEnvironmentVariable("DATABASE_URL")
+    ?? builder.Configuration["DATABASE_URL"]
     ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration["ConnectionStrings:DefaultConnection"]
     ?? "Host=localhost;Port=5432;Database=fizyoblu_db;Username=postgres;Password=postgres";
 
-// Parse Render / Heroku postgres URL if present: postgres://user:pass@host:port/db
+// Parse postgres URL if present: postgres://user:pass@host:port/db or postgresql://...
 string npgsqlConn = rawConn;
-if (rawConn.StartsWith("postgres://") || rawConn.StartsWith("postgresql://"))
+bool isRemotePostgres = rawConn.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+                        rawConn.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) ||
+                        rawConn.Contains("neon.tech", StringComparison.OrdinalIgnoreCase);
+
+if (rawConn.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) || 
+    rawConn.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
 {
     var uri = new Uri(rawConn);
     var userInfo = uri.UserInfo.Split(':');
-    var user = userInfo[0];
-    var pass = userInfo.Length > 1 ? userInfo[1] : "";
+    var user = Uri.UnescapeDataString(userInfo[0]);
+    var pass = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
     var port = uri.Port > 0 ? uri.Port : 5432;
     var db = uri.AbsolutePath.TrimStart('/');
     npgsqlConn = $"Host={uri.Host};Port={port};Database={db};Username={user};Password={pass};SSL Mode=Require;Trust Server Certificate=true";
@@ -28,11 +35,12 @@ if (rawConn.StartsWith("postgres://") || rawConn.StartsWith("postgresql://"))
 
 var dbProvider = builder.Configuration["DatabaseProvider"] ?? "Auto";
 
-// In local environment without running Postgres, use SQLite smoothly. In production, use PostgreSQL.
+// In local environment without running Postgres, use SQLite smoothly. In production or with remote/configured Postgres, use PostgreSQL.
 bool usePostgres = dbProvider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase) || 
+                   isRemotePostgres ||
                    (!builder.Environment.IsDevelopment() && !dbProvider.Equals("SQLite", StringComparison.OrdinalIgnoreCase));
 
-if (builder.Environment.IsDevelopment() && dbProvider.Equals("Auto", StringComparison.OrdinalIgnoreCase))
+if (builder.Environment.IsDevelopment() && dbProvider.Equals("Auto", StringComparison.OrdinalIgnoreCase) && !isRemotePostgres)
 {
     // Check if Postgres host is localhost and can be connected, otherwise default to SQLite for zero-config dev
     try
@@ -71,7 +79,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // 2. Services Registration
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+builder.Services.AddSingleton<IImageOptimizationService, SkiaImageOptimizationService>();
+builder.Services.AddScoped<IFileStorageService, PostgresFileStorageService>();
+builder.Services.AddScoped<IMediaReferenceService, MediaReferenceService>();
+builder.Services.AddScoped<ILocalImageMigrationService, LocalImageMigrationService>();
 
 // 3. JWT Authentication & HttpOnly Cookie Support
 var jwtSecret = builder.Configuration["Jwt:Secret"] ?? "FizyoBluSuperSecretKey2024SecureJwtTokenKeyForPilatesStudio_MustBeLongEnough!";
@@ -157,13 +168,12 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseCors("FizyoBluCors");
 
-// Serve uploaded files statically
+// Serve static assets only if webroot exists (new uploads are stored in PostgreSQL)
 var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-if (!Directory.Exists(webRoot)) Directory.CreateDirectory(webRoot);
-var uploadsPath = Path.Combine(webRoot, "uploads");
-if (!Directory.Exists(uploadsPath)) Directory.CreateDirectory(uploadsPath);
-
-app.UseStaticFiles();
+if (Directory.Exists(webRoot))
+{
+    app.UseStaticFiles();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -173,9 +183,10 @@ app.MapControllers();
 // Health check endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow, service = "FizyoBlu Backend API", database = usePostgres ? "PostgreSQL" : "SQLite" }));
 
-// 6. Database Migration & Seeding
-using (var scope = app.Services.CreateScope())
+// 6. Database Migration & Seeding (skipped during EF Core design-time tooling)
+if (!EF.IsDesignTime)
 {
+    using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var logger = services.GetRequiredService<ILogger<Program>>();
     var context = services.GetRequiredService<AppDbContext>();
@@ -183,16 +194,21 @@ using (var scope = app.Services.CreateScope())
     try
     {
         logger.LogInformation("Veritabanı kontrol ediliyor ({Provider})...", usePostgres ? "PostgreSQL" : "SQLite");
-        context.Database.EnsureCreated();
-
-        // Ensure new compliance columns exist on SQLite / PostgreSQL if table was previously created
-        try { context.Database.ExecuteSqlRaw("ALTER TABLE \"BlogPosts\" ADD COLUMN \"ComplianceNotes\" TEXT;"); } catch { }
-        try { context.Database.ExecuteSqlRaw("ALTER TABLE BlogPosts ADD COLUMN ComplianceNotes TEXT;"); } catch { }
-        try { context.Database.ExecuteSqlRaw("ALTER TABLE \"Services\" ADD COLUMN \"ComplianceNotes\" TEXT;"); } catch { }
-        try { context.Database.ExecuteSqlRaw("ALTER TABLE Services ADD COLUMN ComplianceNotes TEXT;"); } catch { }
+        await DatabaseSchemaMigrator.EnsureSchemaReadyAsync(context, usePostgres, logger);
 
         await DbInitializer.SeedAsync(context, app.Configuration);
         logger.LogInformation("Veritabanı hazır ve seed verileri tamamlandı.");
+
+        var localMigration = services.GetRequiredService<ILocalImageMigrationService>();
+        var migrationReport = await localMigration.MigrateLocalImagesAsync(dryRun: false);
+        if (migrationReport.TotalLocalReferencesFound > 0)
+        {
+            logger.LogInformation(
+                "Yerel görsel geçiş özeti: Toplam={Total}, Taşınan={Migrated}, Eksik={Missing}",
+                migrationReport.TotalLocalReferencesFound,
+                migrationReport.MigratedCount,
+                migrationReport.MissingCount);
+        }
     }
     catch (Exception ex)
     {

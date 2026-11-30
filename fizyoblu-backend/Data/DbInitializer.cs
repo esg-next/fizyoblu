@@ -58,7 +58,7 @@ public static class DbInitializer
             new() { Key = "hero_eyebrow", Value = "BİLİMSEL YAKLAŞIM & FİZYOTERAPİST GÖZETİMİ", Group = "Hero" },
             new() { Key = "hero_title", Value = "Dün Olduğundan Daha İyi Bir Bedene Adım Atın", Group = "Hero" },
             new() { Key = "hero_subtitle", Value = "Fizyoterapist Selçuk Atakan Şener öncülüğünde, kişiye özel klinik postür analizi ve medikal reformer pilates yaklaşımları.", Group = "Hero" },
-            new() { Key = "hero_image", Value = "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1800&q=80", Group = "Hero" },
+            new() { Key = "hero_image", Value = "https://images.unsplash.com/photo-1783841193384-4269c68aa050?auto=format&fit=crop&w=1800&q=80", Group = "Hero" },
             new() { Key = "about_preview_title", Value = "Dün Olduğundan Daha İyi Ol", Group = "Hero" },
             new() { Key = "about_preview_text", Value = "FizyoBlu Sağlıklı Yaşam Merkezi, Fizyoterapist Selçuk Atakan Şener tarafından 'Dün olduğundan daha iyi ol' sloganıyla 2018 yılında Çukurambar, Ankara’da kurulmuştur. Deneyimli ve konusunda uzman fizyoterapistlerimiz; öncelikle kişisel postür analizi ile bireylerin yaşam koşullarını ve rahatsızlıklarını göz önüne alarak vücut yapılarına en uygun programı belirlemektedirler. Belirlenen bu program ile kişiler, hedeflerine daha kısa sürede ve bilinçli bir şekilde ulaşmaktadır.", Group = "Hero" },
 
@@ -77,8 +77,8 @@ public static class DbInitializer
         }
         await context.SaveChangesAsync();
 
-        // 3. Seed Branches (Idempotent: Ensure Çukurambar Headquarters exists)
-        if (!await context.Branches.AnyAsync(b => b.Name.Contains("Çukurambar")))
+        // 3. Seed Branches (Idempotent: Only seed default if table is completely empty)
+        if (!await context.Branches.AnyAsync())
         {
             context.Branches.Add(new Branch
             {
@@ -92,7 +92,7 @@ public static class DbInitializer
                 WorkingHours = "Hafta İçi: 08:30 - 20:30 | Cts: 09:00 - 18:00",
                 GoogleMapsUrl = "https://maps.google.com/?q=Cukurambar+Cankaya+Ankara",
                 EmbedMapUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12242.0!2d32.812!3d39.904!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14d34f0e5b7c7b8d%3A0x6b80145cbe24c4d!2s%C3%87ukurambar%2C%20%C3%87ankaya%2FAnkara!5e0!3m2!1str!2str!4v1",
-                ImageUrl = "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1783841193384-4269c68aa050?auto=format&fit=crop&w=1200&q=80",
                 Order = 1,
                 IsActive = true
             });
@@ -137,7 +137,7 @@ Aşağıdaki durumlarda ve kas-iskelet problemlerinde başarılı bir şekilde u
 - Osteoporozda kemik yoğunluğunun korunmasında,
 - Osteoartrit (kireçlenme) problemlerinde,
 - Uzun yıllar hareketsiz kalmış kişilerin kas-iskelet sistemlerinin güçlendirilmesinde.",
-                ImageUrl = "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1717500252709-05a73fc4f1da?auto=format&fit=crop&w=1200&q=80",
                 Order = 1,
                 IsActive = true,
                 IsFeatured = true,
@@ -158,7 +158,7 @@ Temel Faydaları:
 - Beden farkındalığını ve konsantrasyonu artırarak stresin azaltılmasına katkı sunar.
 - Sporcuların performans grafiğini yükseltmek için kullanılır.
 - Tüm kasların eşit ve dengeli çalışmasını sağlayarak hücre sağlığını destekler.",
-                ImageUrl = "https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1717500251997-80b234166d00?auto=format&fit=crop&w=1200&q=80",
                 Order = 2,
                 IsActive = true,
                 IsFeatured = true,
@@ -178,7 +178,7 @@ Temel Faydaları:
 - Düzenli nefes egzersizleri ile doğum sırasında oluşabilecek gerilim ve kaygıyı azaltır.
 - Normal doğum sürecini destekler ve pelvik taban kaslarını güçlendirir.
 - Doğum sonrası en kısa sürede hamilelik öncesi forma dönüşü kolaylaştırır.",
-                ImageUrl = "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1761971975962-9cc397e2ba2a?auto=format&fit=crop&w=1200&q=80",
                 Order = 3,
                 IsActive = true,
                 IsFeatured = true,
@@ -223,7 +223,7 @@ Vücudumuzun duruşu; duygusal durum, vücut tipi, günlük alışkanlıklar, ka
 Postür analizinin temel amacı, danışanda mevcut postüral deviasyonların saptanarak buna uygun kişisel egzersiz ve düzeltme programlarının planlanabilmesidir.
 
 FizyoBlu Sağlıklı Yaşam Merkezi'nde uzman fizyoterapistlerimiz tarafından detaylı postür analizi gerçekleştirilmektedir.",
-                ImageUrl = "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1771270786606-f5a0e57db762?auto=format&fit=crop&w=1200&q=80",
                 Order = 5,
                 IsActive = true,
                 IsFeatured = true,
@@ -247,7 +247,7 @@ Fizyoterapistler tarafından kullanılan bu terapi tekniği geniş bir kullanım
 - Eklem instabiliteleri
 - Skolyoz desteği
 - Bazı ortopedik cerrahi girişimler sonrası rehabilitasyon (artroplasti, bağ tamirleri vb.)",
-                ImageUrl = "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1772122028843-9139d23af4fb?auto=format&fit=crop&w=1200&q=80",
                 Order = 6,
                 IsActive = true,
                 IsFeatured = false,
@@ -266,7 +266,7 @@ Karşılaşılan Problemler:
 - Koşu: Kas ve tendon zorlanmaları, eklem ve bağ yaralanmaları, menisküs problemleri.
 
 FizyoBlu'da bu problemlerin çözümü ve önlenmesi için yapılan spor dalı ve sporcunun biyomekanik özellikleri göz önünde bulundurularak kişiye özel program hazırlanır.",
-                ImageUrl = "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1717500252573-d31d4bf5ddf1?auto=format&fit=crop&w=1200&q=80",
                 Order = 7,
                 IsActive = true,
                 IsFeatured = false,
@@ -280,7 +280,7 @@ FizyoBlu'da bu problemlerin çözümü ve önlenmesi için yapılan spor dalı v
                 Description = @"FizyoBlu Sağlıklı Yaşam Merkezi bünyesinde; MS (Multipl Skleroz), Parkinson ve diğer nörolojik hastalıkların rehabilitasyonu hizmetleri uzman fizyoterapistlerimiz eşliğinde verilmektedir.
 
 Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi almak için lütfen merkezimizle iletişime geçiniz.",
-                ImageUrl = "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
+                ImageUrl = "https://images.unsplash.com/photo-1768507423533-b87b62769758?auto=format&fit=crop&w=1200&q=80",
                 Order = 8,
                 IsActive = true,
                 IsFeatured = false,
@@ -294,18 +294,6 @@ Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi a
             if (existingSvc == null)
             {
                 context.Services.Add(svc);
-            }
-            else
-            {
-                // Update with real content if it previously had empty or placeholder text
-                existingSvc.Title = svc.Title;
-                existingSvc.Summary = svc.Summary;
-                existingSvc.Description = svc.Description;
-                existingSvc.Order = svc.Order;
-                existingSvc.IsActive = svc.IsActive;
-                existingSvc.IsFeatured = svc.IsFeatured;
-                existingSvc.ComplianceNotes = svc.ComplianceNotes;
-                existingSvc.MetaDescription = svc.MetaDescription;
             }
         }
         await context.SaveChangesAsync();
@@ -356,7 +344,7 @@ Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi a
 <li><strong>Ödem Kontrolü:</strong> Kol ve bacaklardaki dolaşımı destekleyerek ödem ve şişlik şikayetlerini minimuma indirir.</li>
 <li><strong>Zihin-Beden Farkındalığı:</strong> Bireysel farkındalığı artırarak gebelik sürecindeki stresi hafifletir.</li>
 </ul>",
-                CoverImageUrl = "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1200&q=80",
+                CoverImageUrl = "https://images.unsplash.com/photo-1761971975962-9cc397e2ba2a?auto=format&fit=crop&w=1200&q=80",
                 CategoryId = kadinSagligiCat?.Id,
                 Author = "Fzt. Selçuk Atakan Şener",
                 ReadTimeMinutes = 5,
@@ -386,7 +374,7 @@ Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi a
 <p>Programda karın, sırt, bel, kalça ve bacak kasları kuvvetlendirilirken özel solunum teknikleri eşliğinde denge çalışmaları uygulanır. En yüksek faydayı elde etmek için seanslara düzenli devam etmek, ergonomiye özen göstermek ve vücut mekaniğini doğru kullanmak gerekir.</p>
 <h3>Seans Süresi ve Sıklığı</h3>
 <p>Klinik pilates seansları genellikle 60 dakikalık sürelerle planlanır. Programın verimli olabilmesi için haftada iki veya üç gün uygulanması tavsiye edilir. Bireyin sağlık durumuna ve ihtiyaçlarına göre bir uzman fizyoterapist tarafından kişiye özel yapılandırılır.</p>",
-                CoverImageUrl = "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80",
+                CoverImageUrl = "https://images.unsplash.com/photo-1717500252709-05a73fc4f1da?auto=format&fit=crop&w=1200&q=80",
                 CategoryId = klinikCat?.Id,
                 Author = "Fzt. Selçuk Atakan Şener",
                 ReadTimeMinutes = 4,

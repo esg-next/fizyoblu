@@ -1,89 +1,209 @@
+using FizyoBlu.Backend.Data;
+using FizyoBlu.Backend.Entities;
+using Microsoft.EntityFrameworkCore;
+
 namespace FizyoBlu.Backend.Services;
+
+public record StoredFileResult(
+    Guid Id,
+    string Url,
+    string FileName,
+    long SizeBytes,
+    long OriginalSizeBytes,
+    int Width,
+    int Height,
+    int OriginalWidth,
+    int OriginalHeight,
+    string ContentType,
+    bool WasReencoded
+);
+
+public record StoredFileMetadata(
+    Guid Id,
+    string FileName,
+    string ContentType,
+    long SizeBytes,
+    string ETag,
+    DateTime CreatedAt,
+    bool IsPublic
+);
 
 public interface IFileStorageService
 {
-    Task<(string url, string fileName, long size, string contentType)> SaveFileAsync(IFormFile file, string? subFolder = null);
-    bool DeleteFile(string relativePath);
+    Task<StoredFileResult> SaveImageAsync(
+        IFormFile file,
+        string? usageCategory = null,
+        bool isPublic = true,
+        CancellationToken cancellationToken = default);
+
+    Task<StoredFileResult> SaveImageBytesAsync(
+        byte[] bytes,
+        string fileName,
+        string contentType,
+        string? usageCategory = null,
+        bool isPublic = true,
+        CancellationToken cancellationToken = default);
+
+    Task<StoredFileMetadata?> GetImageMetadataAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<byte[]?> GetImageDataAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteFileAsync(string relativeUrl, CancellationToken cancellationToken = default);
 }
 
-public class FileStorageService : IFileStorageService
+public static class StoredImageUrlHelper
 {
-    private readonly IWebHostEnvironment _env;
-    private readonly IHttpContextAccessor _httpContextAccessor;
+    private const string Prefix = "/api/media/files/";
 
-    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".svg"];
-    private static readonly string[] AllowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+    public static string BuildRelativeUrl(Guid id) => $"{Prefix}{id:D}";
 
-    public FileStorageService(IWebHostEnvironment env, IHttpContextAccessor httpContextAccessor)
+    public static bool TryExtractStoredImageId(string? url, out Guid id)
     {
-        _env = env;
-        _httpContextAccessor = httpContextAccessor;
+        id = Guid.Empty;
+        if (string.IsNullOrWhiteSpace(url)) return false;
+
+        var path = url.Trim();
+        if (Uri.TryCreate(path, UriKind.Absolute, out var absolute))
+        {
+            path = absolute.AbsolutePath;
+        }
+
+        int qIdx = path.IndexOf('?');
+        if (qIdx >= 0) path = path[..qIdx];
+
+        int idx = path.IndexOf(Prefix, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return false;
+
+        var guidSpan = path.AsSpan(idx + Prefix.Length).Trim('/');
+        return Guid.TryParse(guidSpan, out id);
+    }
+}
+
+public class PostgresFileStorageService : IFileStorageService
+{
+    private readonly AppDbContext _context;
+    private readonly IImageOptimizationService _optimizer;
+
+    public PostgresFileStorageService(AppDbContext context, IImageOptimizationService optimizer)
+    {
+        _context = context;
+        _optimizer = optimizer;
     }
 
-    public async Task<(string url, string fileName, long size, string contentType)> SaveFileAsync(IFormFile file, string? subFolder = null)
+    public async Task<StoredFileResult> SaveImageAsync(
+        IFormFile file,
+        string? usageCategory = null,
+        bool isPublic = true,
+        CancellationToken cancellationToken = default)
     {
         if (file == null || file.Length == 0)
         {
-            throw new ArgumentException("Yüklenecek dosya seçilmedi.");
+            throw new ArgumentException("Yüklenecek görsel dosyası seçilmedi.");
         }
 
-        // Limit size: 10MB
-        if (file.Length > 10 * 1024 * 1024)
+        if (file.Length > SkiaImageOptimizationService.MaxFileSizeBytes)
         {
-            throw new ArgumentException("Dosya boyutu en fazla 10MB olabilir.");
+            throw new ArgumentException("Görsel boyutu en fazla 10MB olabilir.");
         }
 
-        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(ext))
-        {
-            throw new ArgumentException("Yalnızca JPG, JPEG, PNG, WEBP ve SVG görselleri yüklenebilir.");
-        }
+        await using var ms = new MemoryStream((int)Math.Min(file.Length, SkiaImageOptimizationService.MaxFileSizeBytes));
+        await file.CopyToAsync(ms, cancellationToken);
+        var rawBytes = ms.ToArray();
 
-        if (!AllowedMimeTypes.Contains(file.ContentType.ToLowerInvariant()))
-        {
-            throw new ArgumentException("Geçersiz dosya içerik tipi.");
-        }
-
-        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        var uploadsDir = Path.Combine(webRoot, "uploads", subFolder ?? "");
-
-        if (!Directory.Exists(uploadsDir))
-        {
-            Directory.CreateDirectory(uploadsDir);
-        }
-
-        var uniqueFileName = $"{Guid.NewGuid():N}{ext}";
-        var filePath = Path.Combine(uploadsDir, uniqueFileName);
-
-        using (var stream = new FileStream(filePath, FileMode.Create))
-        {
-            await file.CopyToAsync(stream);
-        }
-
-        var request = _httpContextAccessor.HttpContext?.Request;
-        var baseUrl = request != null ? $"{request.Scheme}://{request.Host}" : "";
-
-        var relativePath = string.IsNullOrEmpty(subFolder)
-            ? $"/uploads/{uniqueFileName}"
-            : $"/uploads/{subFolder}/{uniqueFileName}";
-
-        return (relativePath, file.FileName, file.Length, file.ContentType);
+        return await SaveImageBytesAsync(
+            rawBytes,
+            file.FileName,
+            file.ContentType,
+            usageCategory,
+            isPublic,
+            cancellationToken);
     }
 
-    public bool DeleteFile(string relativePath)
+    public async Task<StoredFileResult> SaveImageBytesAsync(
+        byte[] bytes,
+        string fileName,
+        string contentType,
+        string? usageCategory = null,
+        bool isPublic = true,
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(relativePath)) return false;
+        var optimized = await _optimizer.OptimizeAsync(bytes, fileName, contentType, usageCategory, cancellationToken);
 
-        var cleanPath = relativePath.TrimStart('/');
-        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        var fullPath = Path.Combine(webRoot, cleanPath);
+        var safeBaseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(fileName) ? "image" : fileName);
+        if (string.IsNullOrWhiteSpace(safeBaseName)) safeBaseName = "image";
+        var outputFileName = $"{safeBaseName}{optimized.OutputExtension}";
 
-        if (File.Exists(fullPath))
+        var entity = new StoredImage
         {
-            File.Delete(fullPath);
-            return true;
+            Id = Guid.NewGuid(),
+            FileName = outputFileName.Length > 255 ? outputFileName[..255] : outputFileName,
+            ContentType = optimized.ContentType,
+            Data = optimized.Data,
+            SizeBytes = optimized.Data.LongLength,
+            OriginalSizeBytes = optimized.OriginalSizeBytes,
+            Width = optimized.Width,
+            Height = optimized.Height,
+            OriginalWidth = optimized.OriginalWidth,
+            OriginalHeight = optimized.OriginalHeight,
+            Sha256Hash = optimized.Sha256Hash,
+            UsageCategory = usageCategory?.Trim(),
+            IsPublic = isPublic,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.StoredImages.Add(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new StoredFileResult(
+            Id: entity.Id,
+            Url: StoredImageUrlHelper.BuildRelativeUrl(entity.Id),
+            FileName: entity.FileName,
+            SizeBytes: entity.SizeBytes,
+            OriginalSizeBytes: entity.OriginalSizeBytes,
+            Width: entity.Width,
+            Height: entity.Height,
+            OriginalWidth: entity.OriginalWidth,
+            OriginalHeight: entity.OriginalHeight,
+            ContentType: entity.ContentType,
+            WasReencoded: optimized.WasReencoded);
+    }
+
+    public async Task<StoredFileMetadata?> GetImageMetadataAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.StoredImages
+            .AsNoTracking()
+            .Where(x => x.Id == id && x.IsPublic)
+            .Select(x => new StoredFileMetadata(
+                x.Id,
+                x.FileName,
+                x.ContentType,
+                x.SizeBytes,
+                x.Sha256Hash,
+                x.CreatedAt,
+                x.IsPublic))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<byte[]?> GetImageDataAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.StoredImages
+            .AsNoTracking()
+            .Where(x => x.Id == id && x.IsPublic)
+            .Select(x => x.Data)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> DeleteFileAsync(string relativeUrl, CancellationToken cancellationToken = default)
+    {
+        if (!StoredImageUrlHelper.TryExtractStoredImageId(relativeUrl, out var id))
+        {
+            return false;
         }
 
-        return false;
+        int deleted = await _context.StoredImages
+            .Where(x => x.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return deleted > 0;
     }
 }

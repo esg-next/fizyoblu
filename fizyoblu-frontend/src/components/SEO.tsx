@@ -12,7 +12,7 @@ export const SEO: React.FC<SEOProps> = ({
   title,
   description = 'Uzman fizyoterapistler eşliğinde klinik reformer pilates, skolyoz ve omurga sağlığı stüdyosu.',
   canonical,
-  ogImage = 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80',
+  ogImage = 'https://images.unsplash.com/photo-1783841193384-4269c68aa050?auto=format&fit=crop&w=1200&q=80',
   type = 'website'
 }) => {
   const fullTitle = title ? `${title} | FizyoBlu` : 'FizyoBlu | Klinik Pilates & Fizyoterapi';

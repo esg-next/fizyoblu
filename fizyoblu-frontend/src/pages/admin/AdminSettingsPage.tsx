@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { ImageUploader } from '../../components/ImageUploader';
 import { api } from '../../services/api';
 import { Save } from 'lucide-react';
 import type { SiteSettings } from '../../types';
@@ -64,32 +65,25 @@ export const AdminSettingsPage: React.FC = () => {
               Logo ve Marka Ayarları
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">
-                  Açık Tema Logo URL (Header)
-                </label>
-                <input
-                  type="text"
-                  placeholder="/logo/logo-horizontal.svg"
-                  value={settings.site_logo || ''}
-                  onChange={(e) => handleChange('site_logo', e.target.value)}
-                  className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <ImageUploader
+                label="Açık Tema Logo (Header)"
+                value={settings.site_logo || ''}
+                onChange={(url) => handleChange('site_logo', url)}
+                category="Logo"
+                placeholder="/logo/fizyoblu-logo-complete.svg"
+                previewContain
+              />
 
-              <div>
-                <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">
-                  Koyu Tema Logo URL (Footer)
-                </label>
-                <input
-                  type="text"
-                  placeholder="/logo/logo-horizontal-white.svg"
-                  value={settings.site_logo_dark || ''}
-                  onChange={(e) => handleChange('site_logo_dark', e.target.value)}
-                  className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
-                />
-              </div>
+              <ImageUploader
+                label="Koyu Tema Logo (Footer)"
+                value={settings.site_logo_dark || ''}
+                onChange={(url) => handleChange('site_logo_dark', url)}
+                category="Logo"
+                placeholder="/logo/fizyoblu-logo-complete-white.svg"
+                previewContain
+                previewDark
+              />
             </div>
 
             <div>
@@ -147,17 +141,12 @@ export const AdminSettingsPage: React.FC = () => {
               />
             </div>
 
-            <div>
-              <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">
-                Hero Görsel URL
-              </label>
-              <input
-                type="text"
-                value={settings.hero_image || ''}
-                onChange={(e) => handleChange('hero_image', e.target.value)}
-                className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
-              />
-            </div>
+            <ImageUploader
+              label="Hero Görseli (Ana Sayfa)"
+              value={settings.hero_image || ''}
+              onChange={(url) => handleChange('hero_image', url)}
+              category="Hero"
+            />
 
             <div>
               <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">

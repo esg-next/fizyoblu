@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { TipTapEditor } from '../../components/TipTapEditor';
-import { api } from '../../services/api';
+import { ImageUploader } from '../../components/ImageUploader';
+import { api, getAssetUrl } from '../../services/api';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import type { BlogPost, Category } from '../../types';
 
@@ -38,7 +39,7 @@ export const AdminBlogPage: React.FC = () => {
       slug: '',
       summary: '',
       content: '<p>Yazınızı buraya yazabilirsiniz...</p>',
-      coverImageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1200&q=80',
+      coverImageUrl: 'https://images.unsplash.com/photo-1717500251997-80b234166d00?auto=format&fit=crop&w=1200&q=80',
       categoryId: categories[0]?.id,
       author: 'FizyoBlu Uzman Ekibi',
       readTimeMinutes: 4,
@@ -132,7 +133,7 @@ export const AdminBlogPage: React.FC = () => {
                 <tr key={p.id} className="hover:bg-[#FAF9F6]">
                   <td className="py-2.5 px-4">
                     <img
-                      src={p.coverImageUrl}
+                      src={getAssetUrl(p.coverImageUrl)}
                       alt=""
                       className="w-12 h-8 object-cover bg-neutral-100"
                     />
@@ -258,17 +259,13 @@ export const AdminBlogPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                 <div className="sm:col-span-2">
-                  <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">
-                    Kapak Görseli URL *
-                  </label>
-                  <input
-                    type="text"
-                    required
+                  <ImageUploader
+                    label="Kapak Görseli *"
                     value={editing.coverImageUrl || ''}
-                    onChange={(e) => setEditing({ ...editing, coverImageUrl: e.target.value })}
-                    className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
+                    onChange={(url) => setEditing({ ...editing, coverImageUrl: url })}
+                    category="Blog"
                   />
                 </div>
 

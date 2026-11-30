@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Clock, User, Calendar } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import type { BlogPost } from '../types';
 
 export const BlogDetailPage: React.FC = () => {
@@ -78,11 +78,11 @@ export const BlogDetailPage: React.FC = () => {
               </span>
             )}
 
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#1B1E1C] font-normal leading-tight">
+            <h1 className="type-heading-main text-[#1B1E1C]">
               {post.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#555148] font-light leading-relaxed">
+            <p className="type-body text-[#555148]">
               {post.summary}
             </p>
 
@@ -106,8 +106,9 @@ export const BlogDetailPage: React.FC = () => {
           {post.coverImageUrl && (
             <div className="aspect-[16/9] overflow-hidden bg-[#ECE8E0] mb-12">
               <img
-                src={post.coverImageUrl}
+                src={getAssetUrl(post.coverImageUrl)}
                 alt={post.title}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -115,7 +116,7 @@ export const BlogDetailPage: React.FC = () => {
 
           {/* Rich Content from TipTap / HTML */}
           <div
-            className="prose prose-neutral max-w-none text-[#3A362F] font-light leading-relaxed text-sm sm:text-base space-y-6"
+            className="blog-content type-body text-[#3A362F]"
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 

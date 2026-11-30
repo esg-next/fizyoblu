@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import type { MediaItem } from '../types';
 
 export const GalleryPage: React.FC = () => {
@@ -38,10 +38,10 @@ export const GalleryPage: React.FC = () => {
           <span className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#6B7566] block">
             STÜDYO ATMOSFERİ
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1B1E1C] font-normal leading-tight">
+          <h1 className="type-heading-main text-[#1B1E1C]">
             FizyoBlu Galerisi
           </h1>
-          <p className="text-base text-[#5A564E] font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="type-body text-[#5A564E] max-w-2xl mx-auto">
             Aydınlık, yüksek tavanlı, ferah ve medikal hijyen standartlarında tasarlanmış pilates stüdyolarımız.
           </p>
         </div>
@@ -80,8 +80,10 @@ export const GalleryPage: React.FC = () => {
                   className="group cursor-pointer aspect-[4/3] overflow-hidden bg-[#ECE8E0] relative"
                 >
                   <img
-                    src={item.url}
+                    src={getAssetUrl(item.url)}
                     alt={item.title || 'FizyoBlu Galeri'}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   {item.title && (
@@ -114,7 +116,7 @@ export const GalleryPage: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={selectedImage.url}
+              src={getAssetUrl(selectedImage.url)}
               alt={selectedImage.title || 'Galeri Detay'}
               className="max-w-full max-h-[75vh] object-contain"
             />

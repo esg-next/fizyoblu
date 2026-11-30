@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<MediaItem> Media => Set<MediaItem>();
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
@@ -45,6 +46,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Category>(entity =>
         {
             entity.HasIndex(c => c.Slug).IsUnique();
+        });
+
+        modelBuilder.Entity<StoredImage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.Sha256Hash);
+            entity.HasIndex(e => e.CreatedAt);
         });
     }
 }

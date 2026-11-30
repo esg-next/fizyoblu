@@ -3,7 +3,13 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { api } from './services/api';
+import {
+  api,
+  getCachedSettings,
+  setCachedSettings,
+  getCachedBranches,
+  setCachedBranches
+} from './services/api';
 import type { SiteSettings, Branch } from './types';
 
 // Public Pages
@@ -21,6 +27,8 @@ import { ContactPage } from './pages/ContactPage';
 // Admin Pages
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminHomePage } from './pages/admin/AdminHomePage';
+import { AdminAboutPage } from './pages/admin/AdminAboutPage';
 import { AdminServicesPage } from './pages/admin/AdminServicesPage';
 import { AdminBranchesPage } from './pages/admin/AdminBranchesPage';
 import { AdminTeamPage } from './pages/admin/AdminTeamPage';
@@ -29,12 +37,14 @@ import { AdminGalleryPage } from './pages/admin/AdminGalleryPage';
 import { AdminMessagesPage } from './pages/admin/AdminMessagesPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
-// Scroll to top on navigation
+// Scroll to top on navigation (unless navigating to an anchor hash)
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
   return null;
 };
 
@@ -61,28 +71,39 @@ const ProtectedAdminRoute: React.FC<{ children: React.ReactNode }> = ({ children
 const PublicLayout: React.FC<{
   settings?: SiteSettings;
   branches?: Branch[];
+  settingsReady?: boolean;
   children: React.ReactNode;
-}> = ({ settings, branches, children }) => {
+}> = ({ settings, branches, settingsReady = true, children }) => {
   return (
     <div className="min-h-screen flex flex-col justify-between bg-[#FAF9F5]">
-      <Navbar settings={settings} />
+      <Navbar settings={settings} branches={branches} />
       <main className="flex-grow">{children}</main>
-      <Footer settings={settings} branches={branches} />
+      <Footer settings={settings} branches={branches} settingsReady={settingsReady} />
     </div>
   );
 };
 
 export const AppContent: React.FC = () => {
-  const [settings, setSettings] = useState<SiteSettings>({});
-  const [branches, setBranches] = useState<Branch[]>([]);
+  const [settings, setSettings] = useState<SiteSettings>(() => getCachedSettings() ?? {});
+  const [branches, setBranches] = useState<Branch[]>(() => getCachedBranches() ?? []);
+  const [settingsReady, setSettingsReady] = useState<boolean>(() => Boolean(getCachedSettings()));
 
   useEffect(() => {
     Promise.all([api.getSettings(), api.getBranches()])
       .then(([settingsRes, branchesRes]) => {
-        if (settingsRes.success) setSettings(settingsRes.data);
-        if (branchesRes.success) setBranches(branchesRes.data);
+        if (settingsRes.success) {
+          setSettings(settingsRes.data);
+          setCachedSettings(settingsRes.data);
+        }
+        if (branchesRes.success) {
+          setBranches(branchesRes.data);
+          setCachedBranches(branchesRes.data);
+        }
       })
-      .catch((err) => console.error('Genel veriler yüklenemedi:', err));
+      .catch((err) => console.error('Genel veriler yüklenemedi:', err))
+      .finally(() => {
+        setSettingsReady(true);
+      });
   }, []);
 
   return (
@@ -93,16 +114,16 @@ export const AppContent: React.FC = () => {
         <Route
           path="/"
           element={
-            <PublicLayout settings={settings} branches={branches}>
-              <HomePage settings={settings} branches={branches} />
+            <PublicLayout settings={settings} branches={branches} settingsReady={settingsReady}>
+              <HomePage settings={settings} branches={branches} settingsReady={settingsReady} />
             </PublicLayout>
           }
         />
         <Route
           path="/hakkimizda"
           element={
-            <PublicLayout settings={settings} branches={branches}>
-              <AboutPage settings={settings} />
+            <PublicLayout settings={settings} branches={branches} settingsReady={settingsReady}>
+              <AboutPage settings={settings} settingsReady={settingsReady} />
             </PublicLayout>
           }
         />
@@ -180,6 +201,22 @@ export const AppContent: React.FC = () => {
           element={
             <ProtectedAdminRoute>
               <AdminDashboardPage />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/home"
+          element={
+            <ProtectedAdminRoute>
+              <AdminHomePage />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/about"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAboutPage />
             </ProtectedAdminRoute>
           }
         />

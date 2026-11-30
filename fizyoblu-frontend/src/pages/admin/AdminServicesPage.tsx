@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
-import { api } from '../../services/api';
+import { ImageUploader } from '../../components/ImageUploader';
+import { api, getAssetUrl } from '../../services/api';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import type { Service } from '../../types';
 
@@ -32,7 +33,7 @@ export const AdminServicesPage: React.FC = () => {
       slug: '',
       summary: '',
       description: '',
-      imageUrl: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80',
+      imageUrl: 'https://images.unsplash.com/photo-1717500252709-05a73fc4f1da?auto=format&fit=crop&w=1200&q=80',
       order: services.length + 1,
       isActive: true,
       isFeatured: false,
@@ -123,7 +124,7 @@ export const AdminServicesPage: React.FC = () => {
                 <tr key={s.id} className="hover:bg-[#FAF9F6]">
                   <td className="py-2.5 px-4">
                     <img
-                      src={s.imageUrl || 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80'}
+                      src={getAssetUrl(s.imageUrl) || 'https://images.unsplash.com/photo-1717500252709-05a73fc4f1da?auto=format&fit=crop&w=1200&q=80'}
                       alt=""
                       className="w-12 h-8 object-cover bg-neutral-100"
                     />
@@ -239,17 +240,12 @@ export const AdminServicesPage: React.FC = () => {
                 />
               </div>
 
-              <div>
-                <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">
-                  Görsel URL
-                </label>
-                <input
-                  type="text"
-                  value={editing.imageUrl || ''}
-                  onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
-                  className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
-                />
-              </div>
+              <ImageUploader
+                label="Hizmet Görseli"
+                value={editing.imageUrl || ''}
+                onChange={(url) => setEditing({ ...editing, imageUrl: url })}
+                category="Hizmetler"
+              />
 
               <div>
                 <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">

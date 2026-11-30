@@ -65,10 +65,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
           <span className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#6B7566] block">
             BİZE ULAŞIN
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1B1E1C] font-normal leading-tight">
+          <h1 className="type-heading-main text-[#1B1E1C]">
             İletişim & Danışma
           </h1>
-          <p className="text-base text-[#5A564E] font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="type-body text-[#5A564E] max-w-2xl mx-auto">
             Seanslarımız, klinik değerlendirme randevusu veya aklınıza takılan her türlü soru için ekibimize ulaşabilirsiniz.
           </p>
         </div>
@@ -80,8 +80,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
             {/* Contact Details & Fast Channels */}
             <div className="lg:col-span-5 space-y-10">
               <div className="space-y-4">
-                <h2 className="font-serif text-2xl text-[#1B1E1C]">Hızlı İletişim Kanalları</h2>
-                <p className="text-sm text-[#615C53] font-light leading-relaxed">
+                <h2 className="type-heading-section text-[#1B1E1C]">Hızlı İletişim Kanalları</h2>
+                <p className="type-body text-[#615C53]">
                   WhatsApp üzerinden uzman fizyoterapistlerimize mesaj atabilir veya telefonla doğrudan arayabilirsiniz.
                 </p>
               </div>
@@ -143,8 +143,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
 
             {/* Contact Form */}
             <div className="lg:col-span-7 bg-[#F7F4EC] p-8 sm:p-12 border border-[#DDD6C8]">
-              <h2 className="font-serif text-2xl text-[#1B1E1C] mb-2">Bize Mesaj Gönderin</h2>
-              <p className="text-xs text-[#736E65] font-light mb-8">
+              <h2 className="type-heading-section text-[#1B1E1C] mb-2">Bize Mesaj Gönderin</h2>
+              <p className="type-body text-[#736E65] mb-8">
                 Formu doldurduğunuzda en geç 24 saat içerisinde size geri dönüş sağlayacağız.
               </p>
 

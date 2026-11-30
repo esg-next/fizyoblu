@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import type { BlogPost, Category } from '../types';
 
 export const BlogPage: React.FC = () => {
@@ -48,10 +48,10 @@ export const BlogPage: React.FC = () => {
           <span className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#6B7566] block">
             KLİNİK GÜNLÜK & YAZILAR
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1B1E1C] font-normal leading-tight">
+          <h1 className="type-heading-main text-[#1B1E1C]">
             Omurga Sağlığı & Pilates
           </h1>
-          <p className="text-base text-[#5A564E] font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="type-body text-[#5A564E] max-w-2xl mx-auto">
             Fizyoterapi ve biyomekanik temelli doğru bilgileri paylaştığımız uzman yazıları.
           </p>
         </div>
@@ -116,8 +116,10 @@ export const BlogPage: React.FC = () => {
                     <div>
                       <div className="aspect-[16/10] overflow-hidden bg-[#ECE8E0] mb-5">
                         <img
-                          src={post.coverImageUrl}
+                          src={getAssetUrl(post.coverImageUrl)}
                           alt={post.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                         />
                       </div>
@@ -129,7 +131,7 @@ export const BlogPage: React.FC = () => {
                       <h2 className="font-serif text-2xl text-[#1B1E1C] group-hover:text-[#3B4C3E] transition-colors leading-snug mb-2">
                         <Link to={`/blog/${post.slug}`}>{post.title}</Link>
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#666157] font-light leading-relaxed mb-4 line-clamp-3">
+                      <p className="font-sans text-[15px] text-[#666157] leading-relaxed mb-4 line-clamp-3">
                         {post.summary}
                       </p>
                     </div>

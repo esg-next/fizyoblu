@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import type { Service } from '../types';
 
 export const ServicesPage: React.FC = () => {
@@ -30,10 +30,10 @@ export const ServicesPage: React.FC = () => {
           <span className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#6B7566] block">
             UZMANLIK ALANLARIMIZ
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1B1E1C] font-normal leading-tight">
+          <h1 className="type-heading-main text-[#1B1E1C]">
             Klinik Hizmetlerimiz
           </h1>
-          <p className="text-base text-[#5A564E] font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="type-body text-[#5A564E] max-w-2xl mx-auto">
             Her biri klinik değerlendirme ile planlanan, omurga sağlığını ve bedenin doğal hareket açıklığını destekleyen medikal uygulamalarımız.
           </p>
         </div>
@@ -50,13 +50,15 @@ export const ServicesPage: React.FC = () => {
                   <div>
                     <div className="aspect-[16/10] overflow-hidden bg-[#ECE8E0] mb-5">
                       <img
-                        src={service.imageUrl || 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80'}
+                        src={getAssetUrl(service.imageUrl) || 'https://images.unsplash.com/photo-1717500252709-05a73fc4f1da?auto=format&fit=crop&w=800&q=80'}
                         alt={service.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       />
                     </div>
                     <h2 className="font-serif text-2xl text-[#1B1E1C] mb-2">{service.title}</h2>
-                    <p className="text-sm text-[#666158] font-light leading-relaxed mb-6">
+                    <p className="font-sans text-[15px] text-[#666158] leading-relaxed mb-6">
                       {service.summary}
                     </p>
                   </div>

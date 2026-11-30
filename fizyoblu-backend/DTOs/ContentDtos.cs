@@ -257,11 +257,19 @@ public record MediaItemDto(
     DateTime CreatedAt
 );
 
+public record CreateMediaFromUrlRequest(
+    [Required] string Url,
+    string? Title = null,
+    string? Category = null,
+    bool ShowInGallery = true
+);
+
 public record UpdateMediaItemRequest(
     string? Title,
     string? Category,
     int Order,
-    bool ShowInGallery
+    bool ShowInGallery,
+    string? Url = null
 );
 
 // Site Settings

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
-import { api } from '../../services/api';
+import { ImageUploader } from '../../components/ImageUploader';
+import { api, getAssetUrl } from '../../services/api';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import type { Branch } from '../../types';
 
@@ -113,6 +114,7 @@ export const AdminBranchesPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F8F6F2] border-b border-[#E5E0D5] text-[#6A655C] uppercase tracking-wider font-semibold">
               <tr>
+                <th className="py-3 px-4">Görsel</th>
                 <th className="py-3 px-4">Şube Adı</th>
                 <th className="py-3 px-4">İlçe / Şehir</th>
                 <th className="py-3 px-4">Telefon</th>
@@ -125,6 +127,19 @@ export const AdminBranchesPage: React.FC = () => {
             <tbody className="divide-y divide-[#EFECE5]">
               {branches.map((b) => (
                 <tr key={b.id} className="hover:bg-[#FAF9F6]">
+                  <td className="py-2.5 px-4">
+                    {b.imageUrl ? (
+                      <img
+                        src={getAssetUrl(b.imageUrl)}
+                        alt=""
+                        className="w-12 h-8 object-cover bg-neutral-100"
+                      />
+                    ) : (
+                      <div className="w-12 h-8 bg-[#EFECE5] flex items-center justify-center text-[10px] text-[#888]">
+                        Görsel Yok
+                      </div>
+                    )}
+                  </td>
                   <td className="py-2.5 px-4 font-medium text-[#1B1E1C]">{b.name}</td>
                   <td className="py-2.5 px-4 text-[#7A756B]">{b.district} / {b.city}</td>
                   <td className="py-2.5 px-4 text-[#7A756B]">{b.phone}</td>
@@ -284,6 +299,13 @@ export const AdminBranchesPage: React.FC = () => {
                   className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
                 />
               </div>
+
+              <ImageUploader
+                label="Şube Görseli"
+                value={editing.imageUrl || ''}
+                onChange={(url) => setEditing({ ...editing, imageUrl: url })}
+                category="Şubeler"
+              />
 
               <div className="flex justify-end space-x-3 pt-4 border-t border-[#EFECE5]">
                 <button

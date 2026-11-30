@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import type { Service, SiteSettings } from '../types';
 
 interface ServiceDetailPageProps {
@@ -73,11 +73,11 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ settings }
           </Link>
 
           <header className="space-y-4 mb-10">
-            <h1 className="font-serif text-3xl sm:text-5xl text-[#1B1E1C] font-normal leading-tight">
+            <h1 className="type-heading-main text-[#1B1E1C]">
               {service.title}
             </h1>
             {service.summary && (
-              <p className="text-base sm:text-lg text-[#555148] font-light leading-relaxed">
+              <p className="type-body text-[#555148]">
                 {service.summary}
               </p>
             )}
@@ -87,15 +87,16 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ settings }
           {service.imageUrl && (
             <div className="aspect-[16/9] overflow-hidden bg-[#ECE8E0] mb-12">
               <img
-                src={service.imageUrl}
+                src={getAssetUrl(service.imageUrl)}
                 alt={service.title}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
           )}
 
           {/* Description Content */}
-          <div className="prose prose-neutral max-w-none text-sm sm:text-base text-[#4A463E] leading-relaxed space-y-6 font-light whitespace-pre-line">
+          <div className="type-body text-[#4A463E] space-y-6 whitespace-pre-line">
             {service.description}
           </div>
 
@@ -105,7 +106,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ settings }
               <h3 className="font-serif text-xl text-[#1B1E1C]">
                 Bu Hizmet Hakkında Bilgi Alın
               </h3>
-              <p className="text-xs sm:text-sm text-[#666157] font-light">
+              <p className="font-sans text-[15px] text-[#666157]">
                 Uzman fizyoterapistlerimizle görüşerek sizin için en uygun seans planını oluşturun.
               </p>
             </div>

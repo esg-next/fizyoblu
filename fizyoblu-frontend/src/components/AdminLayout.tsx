@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard,
+  Home,
   Sparkles,
   MapPin,
   Users,
@@ -10,6 +11,7 @@ import {
   Image,
   Mail,
   Settings,
+  Info,
   LogOut,
   ExternalLink
 } from 'lucide-react';
@@ -32,6 +34,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
 
   const navItems = [
     { name: 'Genel Bakış', href: '/admin', icon: LayoutDashboard },
+    { name: 'Ana Sayfa', href: '/admin/home', icon: Home },
+    { name: 'Hakkımızda', href: '/admin/about', icon: Info },
     { name: 'Hizmetler', href: '/admin/services', icon: Sparkles },
     { name: 'Şubeler', href: '/admin/branches', icon: MapPin },
     { name: 'Ekip Üyeleri', href: '/admin/team', icon: Users },

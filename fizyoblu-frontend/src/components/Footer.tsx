@@ -1,19 +1,27 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { getAssetUrl } from '../services/api';
 import type { SiteSettings, Branch } from '../types';
 
 interface FooterProps {
   settings?: SiteSettings;
   branches?: Branch[];
+  settingsReady?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ settings, branches }) => {
+export const Footer: React.FC<FooterProps> = ({ settings, branches, settingsReady = true }) => {
   const currentYear = new Date().getFullYear();
   const phone = settings?.contact_phone || '+90 (212) 444 89 20';
   const email = settings?.contact_email || 'info@fizyoblu.com';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
   const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
+  const footerLogoSrc =
+    settings?.site_logo_dark &&
+    settings.site_logo_dark !== '/logo/fizyoblu-logo-complete-white.svg' &&
+    settings.site_logo_dark !== '/logo/fizyoblu-logo-complete.svg'
+      ? getAssetUrl(settings.site_logo_dark)
+      : '/logo/fizyoblu-logo-complete-white.svg';
 
   return (
     <footer className="bg-[#181B19] text-[#E0DCD4] pt-20 pb-12 border-t border-[#2A2E2B]">
@@ -23,15 +31,24 @@ export const Footer: React.FC<FooterProps> = ({ settings, branches }) => {
           <div className="space-y-4">
             <Link to="/" className="inline-block group">
               <img
-                src="/logo/fizyoblu-logo-complete-white.svg"
+                src={footerLogoSrc}
                 alt="FizyoBlu - By Fizyoterapist Sağlıklı Yaşam Merkezi"
+                loading="lazy"
+                decoding="async"
                 className="h-24 w-auto object-contain opacity-95 hover:opacity-100 transition-opacity"
               />
             </Link>
-            <p className="text-sm leading-relaxed text-[#9B978F] font-light max-w-sm">
-              {settings?.site_description ||
-                'Kişiye özel klinik pilates, omurga sağlığı ve fizyoterapi yaklaşımlarıyla bedenin doğal dengesini ve hareket özgürlüğünü inşa ediyoruz.'}
-            </p>
+            {!settingsReady ? (
+              <div className="space-y-2 max-w-sm animate-pulse pt-1">
+                <div className="h-3.5 w-full bg-[#2A2E2B] rounded-xs" />
+                <div className="h-3.5 w-4/5 bg-[#2A2E2B] rounded-xs" />
+              </div>
+            ) : (
+              <p className="font-sans text-[15px] leading-relaxed text-[#9B978F] max-w-sm">
+                {settings?.site_description ||
+                  'Kişiye özel klinik pilates, omurga sağlığı ve fizyoterapi yaklaşımlarıyla bedenin doğal dengesini ve hareket özgürlüğünü inşa ediyoruz.'}
+              </p>
+            )}
             <div className="pt-2 flex items-center space-x-4 text-xs tracking-wider text-[#B8B3A9]">
               <a
                 href={settings?.social_instagram || 'https://instagram.com/fizyoblucukurambar'}
@@ -49,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, branches }) => {
             <h4 className="text-xs font-semibold tracking-[0.2em] uppercase text-[#D2CCC0]">
               Keşfedin
             </h4>
-            <ul className="space-y-2.5 text-sm text-[#9B978F]">
+            <ul className="space-y-2.5 type-menu text-[#9B978F]">
               <li>
                 <Link to="/hakkimizda" className="hover:text-[#FAF9F5] transition-colors">
                   Hakkımızda & Yaklaşımımız

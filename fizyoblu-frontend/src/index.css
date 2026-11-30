@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+}
+
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     --font-serif: 'Cormorant Garamond', Georgia, serif;
   }
 
@@ -16,6 +21,49 @@
   h1, h2, h3, .font-serif {
     font-family: var(--font-serif);
   }
+}
+
+/* Ana başlık: 48–52 px */
+@utility type-heading-main {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 4.8vw, 3.125rem); /* 36px mobil -> 50px masaüstü (48-52px) */
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Bölüm başlıkları: 36–40 px */
+@utility type-heading-section {
+  font-family: var(--font-serif);
+  font-size: clamp(1.875rem, 3.6vw, 2.375rem); /* 30px mobil -> 38px masaüstü (36-40px) */
+  line-height: 1.22;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+/* Açıklama / paragraf metinleri: Inter 17–18 px */
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1.15vw, 1.125rem); /* 17px - 18px */
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+/* Menü metinleri: Inter Medium 14–15 px */
+@utility type-menu {
+  font-family: var(--font-sans);
+  font-size: clamp(0.875rem, 1vw, 0.9375rem); /* 14px - 15px */
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Alıntılar / quote alanları: Cormorant Garamond Italic 24–26 px */
+@utility type-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.5rem, 2vw, 1.625rem); /* 24px - 26px */
+  line-height: 1.45;
+  font-weight: 400;
 }
 
 /* Custom scrollbar */
@@ -34,43 +82,62 @@
   background: #B8B09F;
 }
 
-/* TipTap Editor Styles */
+/* TipTap Editor & Published Blog Content Shared Typography */
 .tiptap {
   outline: none;
   min-height: 200px;
 }
-.tiptap p {
-  margin-bottom: 0.75rem;
-  line-height: 1.7;
+.tiptap p,
+.blog-content p {
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1.15vw, 1.125rem);
+  line-height: 1.75;
+  font-weight: 400;
+  margin-bottom: 1rem;
 }
-.tiptap h2 {
+.tiptap h2,
+.blog-content h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.875rem, 3.6vw, 2.25rem);
+  line-height: 1.25;
+  font-weight: 500;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+.tiptap h3,
+.blog-content h3 {
   font-family: var(--font-serif);
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
-.tiptap h3 {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-top: 1.25rem;
-  margin-bottom: 0.5rem;
-}
-.tiptap ul {
+.tiptap ul,
+.blog-content ul {
   list-style-type: disc;
-  padding-left: 1.25rem;
-  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1.15vw, 1.125rem);
+  line-height: 1.7;
 }
-.tiptap ol {
+.tiptap ol,
+.blog-content ol {
   list-style-type: decimal;
-  padding-left: 1.25rem;
-  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1.15vw, 1.125rem);
+  line-height: 1.7;
 }
-.tiptap blockquote {
-  border-left: 2px solid #8C7D70;
-  padding-left: 1rem;
+.tiptap blockquote,
+.blog-content blockquote {
+  font-family: var(--font-serif);
   font-style: italic;
-  margin: 1rem 0;
-  color: #555;
+  font-size: clamp(1.5rem, 2vw, 1.625rem);
+  line-height: 1.45;
+  border-left: 2px solid #2B382D;
+  padding-left: 1.25rem;
+  margin: 1.5rem 0;
+  color: #2B382D;
 }

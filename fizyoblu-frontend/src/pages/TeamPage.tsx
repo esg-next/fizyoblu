@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SEO } from '../components/SEO';
-import { api } from '../services/api';
+import { api, getAssetUrl } from '../services/api';
 import type { TeamMember } from '../types';
 
 export const TeamPage: React.FC = () => {
@@ -28,10 +28,10 @@ export const TeamPage: React.FC = () => {
           <span className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#6B7566] block">
             UZMANLARIMIZ
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1B1E1C] font-normal leading-tight">
+          <h1 className="type-heading-main text-[#1B1E1C]">
             Fizyoterapist Kadromuz
           </h1>
-          <p className="text-base text-[#5A564E] font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="type-body text-[#5A564E] max-w-2xl mx-auto">
             Tüm eğitmenlerimiz üniversite düzeyinde fizyoterapi eğitimi almış, anatomi ve omurga biyomekaniği konusunda uzmanlaşmış profesyonellerdir.
           </p>
         </div>
@@ -48,8 +48,10 @@ export const TeamPage: React.FC = () => {
                   <div>
                     <div className="aspect-[3/4] overflow-hidden bg-[#ECE8E0] mb-5">
                       <img
-                        src={member.imageUrl}
+                        src={getAssetUrl(member.imageUrl)}
                         alt={member.fullName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
                       />
                     </div>
@@ -57,7 +59,7 @@ export const TeamPage: React.FC = () => {
                     <p className="text-xs text-[#706B62] font-medium tracking-wide mt-1 uppercase mb-3">
                       {member.title}
                     </p>
-                    <p className="text-sm text-[#5C574E] font-light leading-relaxed mb-4">
+                    <p className="font-sans text-[15px] text-[#5C574E] leading-relaxed mb-4">
                       {member.bio}
                     </p>
                   </div>

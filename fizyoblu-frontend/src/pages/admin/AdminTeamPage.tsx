@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
-import { api } from '../../services/api';
+import { ImageUploader } from '../../components/ImageUploader';
+import { api, getAssetUrl } from '../../services/api';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import type { TeamMember } from '../../types';
 
@@ -120,7 +121,7 @@ export const AdminTeamPage: React.FC = () => {
                 <tr key={m.id} className="hover:bg-[#FAF9F6]">
                   <td className="py-2.5 px-4">
                     <img
-                      src={m.imageUrl}
+                      src={getAssetUrl(m.imageUrl)}
                       alt={m.fullName}
                       className="w-10 h-10 object-cover rounded-full bg-neutral-100"
                     />
@@ -208,18 +209,12 @@ export const AdminTeamPage: React.FC = () => {
                 />
               </div>
 
-              <div>
-                <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">
-                  Fotoğraf URL *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editing.imageUrl || ''}
-                  onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
-                  className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
-                />
-              </div>
+              <ImageUploader
+                label="Fotoğraf *"
+                value={editing.imageUrl || ''}
+                onChange={(url) => setEditing({ ...editing, imageUrl: url })}
+                category="Ekip"
+              />
 
               <div>
                 <label className="block uppercase tracking-wider text-[#6A655C] mb-1 font-medium">

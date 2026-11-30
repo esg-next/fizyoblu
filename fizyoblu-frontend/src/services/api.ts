@@ -13,8 +13,81 @@ import type {
 const envApiUrl = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/$/, '') : '';
 const API_BASE = envApiUrl ? `${envApiUrl}/api` : '/api';
 
+export function getAssetUrl(path?: string | null): string {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+    return path;
+  }
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const isBackendAsset =
+    cleanPath.startsWith('/api/') || cleanPath.startsWith('/uploads/');
+  if (envApiUrl && isBackendAsset) {
+    return `${envApiUrl}${cleanPath}`;
+  }
+  return cleanPath;
+}
+
 function getStoredToken(): string | null {
   return localStorage.getItem('fizyoblu_token');
+}
+
+const SETTINGS_CACHE_KEY = 'fizyoblu_cache_settings_v1';
+const BRANCHES_CACHE_KEY = 'fizyoblu_cache_branches_v1';
+
+export function getCachedSettings(): SiteSettings | null {
+  try {
+    const raw = localStorage.getItem(SETTINGS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.keys(parsed).length === 0) {
+      return null;
+    }
+    return parsed as SiteSettings;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedSettings(settings: SiteSettings): void {
+  try {
+    if (settings && Object.keys(settings).length > 0) {
+      localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings));
+    }
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
+}
+
+export function getCachedBranches(): Branch[] | null {
+  try {
+    const raw = localStorage.getItem(BRANCHES_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return null;
+    }
+    return parsed as Branch[];
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedBranches(branches: Branch[]): void {
+  try {
+    if (Array.isArray(branches) && branches.length > 0) {
+      localStorage.setItem(BRANCHES_CACHE_KEY, JSON.stringify(branches));
+    }
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
+}
+
+export function clearCachedBranches(): void {
+  try {
+    localStorage.removeItem(BRANCHES_CACHE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function setStoredToken(token: string | null) {
@@ -137,16 +210,25 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(branch)
+    }).then((res) => {
+      if (res.success) clearCachedBranches();
+      return res;
     }),
   updateBranch: (id: number, branch: Partial<Branch>) =>
     request<{ success: boolean; data: Branch }>(`/branches/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(branch)
+    }).then((res) => {
+      if (res.success) clearCachedBranches();
+      return res;
     }),
   deleteBranch: (id: number) =>
     request<{ success: boolean }>(`/branches/${id}`, {
       method: 'DELETE'
+    }).then((res) => {
+      if (res.success) clearCachedBranches();
+      return res;
     }),
 
   // Admin CRUD: Team Members
@@ -201,10 +283,68 @@ export const api = {
 
   // Admin Media
   getAllMedia: () => request<{ success: boolean; data: MediaItem[] }>('/media'),
-  uploadMedia: (formData: FormData) =>
-    request<{ success: boolean; data: MediaItem }>('/media/upload', {
+  uploadMedia: (formData: FormData, onProgress?: (percent: number) => void) => {
+    if (!onProgress) {
+      return request<{ success: boolean; data: MediaItem }>('/media/upload', {
+        method: 'POST',
+        body: formData
+      });
+    }
+
+    return new Promise<{ success: boolean; data: MediaItem }>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API_BASE}/media/upload`);
+      xhr.withCredentials = true;
+
+      const token = getStoredToken();
+      if (token) {
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      }
+
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && event.total > 0) {
+          onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status === 401) {
+          setStoredToken(null);
+        }
+        let parsed: any = {};
+        try {
+          parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+        } catch {
+          parsed = {};
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(parsed);
+        } else {
+          reject(new Error(parsed.message || `İşlem gerçekleştirilemedi (${xhr.status})`));
+        }
+      };
+
+      xhr.onerror = () => {
+        reject(new Error('Görsel yüklenirken ağ bağlantısı hatası oluştu.'));
+      };
+
+      xhr.send(formData);
+    });
+  },
+  createMediaFromUrl: (payload: { url: string; title?: string; category?: string; showInGallery?: boolean }) =>
+    request<{ success: boolean; data: MediaItem }>('/media/from-url', {
       method: 'POST',
-      body: formData
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }),
+  updateMedia: (
+    id: number,
+    payload: { title?: string; category?: string; order: number; showInGallery: boolean; url?: string }
+  ) =>
+    request<{ success: boolean; data: MediaItem }>(`/media/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     }),
   deleteMedia: (id: number) =>
     request<{ success: boolean }>(`/media/${id}`, {
@@ -233,5 +373,10 @@ export const api = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ settings })
+    }).then((res) => {
+      if (res.success && res.data) {
+        setCachedSettings(res.data);
+      }
+      return res;
     })
 };
