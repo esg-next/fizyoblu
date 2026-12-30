@@ -16,8 +16,18 @@ using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
-static string? FirstNonEmpty(params string?[] values) =>
-    values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim();
+static string? FirstNonEmpty(params string?[] values)
+{
+    foreach (var value in values)
+    {
+        var cleaned = value?.Trim().Trim('"', '\'').Trim();
+        if (!string.IsNullOrWhiteSpace(cleaned))
+        {
+            return cleaned;
+        }
+    }
+    return null;
+}
 
 // 1. Fail-Fast Required Configuration Check (skipped only for EF Core design-time tooling)
 var rawConn = FirstNonEmpty(
@@ -87,19 +97,39 @@ if (isPostgresUrl)
 
     var query = QueryHelpers.ParseQuery(uri.Query);
     var sslModeStr = query
-        .FirstOrDefault(kv => kv.Key.Equals("sslmode", StringComparison.OrdinalIgnoreCase))
+        .FirstOrDefault(kv =>
+            kv.Key.Equals("sslmode", StringComparison.OrdinalIgnoreCase) ||
+            kv.Key.Equals("ssl_mode", StringComparison.OrdinalIgnoreCase) ||
+            kv.Key.Equals("ssl mode", StringComparison.OrdinalIgnoreCase))
         .Value.FirstOrDefault()?.Trim().ToLowerInvariant();
 
-    var sslMode = sslModeStr switch
+    SslMode sslMode;
+    if (!string.IsNullOrEmpty(sslModeStr))
     {
-        "disable" => SslMode.Disable,
-        "allow" => SslMode.Allow,
-        "prefer" => SslMode.Prefer,
-        "require" => SslMode.Require,
-        "verify-ca" => SslMode.VerifyCA,
-        "verify-full" => SslMode.VerifyFull,
-        _ => SslMode.Prefer // Compatible with Railway internal (postgres.railway.internal) and external hosts
-    };
+        sslMode = sslModeStr switch
+        {
+            "disable" => SslMode.Disable,
+            "allow" => SslMode.Allow,
+            "prefer" => SslMode.Prefer,
+            "require" => SslMode.Require,
+            "verify-ca" => SslMode.VerifyCA,
+            "verify-full" => SslMode.VerifyFull,
+            _ => SslMode.Prefer
+        };
+    }
+    else
+    {
+        var sslFlag = query
+            .FirstOrDefault(kv => kv.Key.Equals("ssl", StringComparison.OrdinalIgnoreCase))
+            .Value.FirstOrDefault()?.Trim().ToLowerInvariant();
+
+        sslMode = sslFlag switch
+        {
+            "false" or "0" => SslMode.Disable,
+            "true" or "1" => SslMode.Require,
+            _ => SslMode.Prefer
+        };
+    }
 
     var csb = new NpgsqlConnectionStringBuilder
     {
@@ -406,7 +436,17 @@ if (!EF.IsDesignTime)
 
     try
     {
-        logger.LogInformation("Veritabanı kontrol ediliyor ({Provider})...", usePostgres ? "PostgreSQL" : "SQLite");
+        if (usePostgres)
+        {
+            var logCsb = new NpgsqlConnectionStringBuilder(npgsqlConn);
+            logger.LogInformation(
+                "Veritabanı kontrol ediliyor (PostgreSQL: Host={Host}, Port={Port}, Database={Database}, SslMode={SslMode})...",
+                logCsb.Host, logCsb.Port, logCsb.Database, logCsb.SslMode);
+        }
+        else
+        {
+            logger.LogInformation("Veritabanı kontrol ediliyor (SQLite)...");
+        }
         await DatabaseSchemaMigrator.EnsureSchemaReadyAsync(context, usePostgres, logger);
 
         await DbInitializer.SeedAsync(context, app.Configuration);
