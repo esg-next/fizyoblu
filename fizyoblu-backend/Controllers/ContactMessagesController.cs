@@ -1,8 +1,11 @@
 using FizyoBlu.Backend.Data;
 using FizyoBlu.Backend.DTOs;
 using FizyoBlu.Backend.Entities;
+using FizyoBlu.Backend.Extensions;
+using FizyoBlu.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace FizyoBlu.Backend.Controllers;
@@ -12,16 +15,33 @@ namespace FizyoBlu.Backend.Controllers;
 public class ContactMessagesController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly ITurnstileService _turnstileService;
 
-    public ContactMessagesController(AppDbContext context)
+    public ContactMessagesController(AppDbContext context, ITurnstileService turnstileService)
     {
         _context = context;
+        _turnstileService = turnstileService;
     }
 
     // Public: Submit contact form
+    [EnableRateLimiting("contact-form")]
     [HttpPost]
-    public async Task<IActionResult> Submit([FromBody] CreateContactMessageRequest request)
+    public async Task<IActionResult> Submit([FromBody] CreateContactMessageRequest request, CancellationToken cancellationToken)
     {
+        var turnstileValid = await _turnstileService.VerifyTokenAsync(
+            request.TurnstileToken,
+            HttpContext.GetRealClientIp(),
+            cancellationToken);
+
+        if (!turnstileValid)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = "Güvenlik doğrulaması başarısız. Lütfen doğrulamayı tamamlayıp tekrar deneyin."
+            });
+        }
+
         var msg = new ContactMessage
         {
             FullName = request.FullName.Trim(),

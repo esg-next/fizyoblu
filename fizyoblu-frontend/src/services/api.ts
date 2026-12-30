@@ -162,6 +162,7 @@ export const api = {
     interestedService?: string;
     preferredBranch?: string;
     message: string;
+    turnstileToken?: string;
   }) =>
     request<{ success: boolean; message: string }>('/contactMessages', {
       method: 'POST',
@@ -170,7 +171,7 @@ export const api = {
     }),
 
   // Auth
-  login: (credentials: { email: string; password: string }) =>
+  login: (credentials: { email: string; password: string; turnstileToken?: string }) =>
     request<{ success: boolean; data: { token: string; user: User } }>('/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

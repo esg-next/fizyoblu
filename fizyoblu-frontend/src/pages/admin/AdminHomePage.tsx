@@ -105,7 +105,7 @@ export const AdminHomePage: React.FC = () => {
                 rows={3}
                 value={
                   settings.hero_subtitle ??
-                  'Uzman fizyoterapistler rehberliğinde kişiselleştirilmiş klinik pilates, manuel terapi ve postür rehabilitasyonu.'
+                  'Uzman fizyoterapistler rehberliğinde kişiselleştirilmiş klinik pilates, reformer pilates ve postür rehabilitasyonu.'
                 }
                 onChange={(e) => handleChange('hero_subtitle', e.target.value)}
                 className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"
@@ -279,7 +279,7 @@ export const AdminHomePage: React.FC = () => {
                   rows={3}
                   value={
                     settings.home_pillar2_desc ??
-                    'Klinik pilates, reformer, manuel terapi ve kinezyolojik bantlama ile bedeninize en uygun, hedefe odaklı medikal planlama yapılır.'
+                    'Klinik pilates, reformer pilates ve kinezyolojik bantlama ile bedeninize en uygun, hedefe odaklı medikal planlama yapılır.'
                   }
                   onChange={(e) => handleChange('home_pillar2_desc', e.target.value)}
                   className="w-full border border-[#DDD8CE] bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2B382D]"

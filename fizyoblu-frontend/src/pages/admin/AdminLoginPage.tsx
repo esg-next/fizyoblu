@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail, ArrowRight } from 'lucide-react';
 import { SEO } from '../../components/SEO';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '../../components/TurnstileWidget';
 
 export const AdminLoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -10,19 +11,28 @@ export const AdminLoginPage: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!turnstileToken) {
+      setError('Lütfen güvenlik doğrulamasını tamamlayın.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      await login({ email, password });
+      await login({ email, password, turnstileToken });
       navigate('/admin');
     } catch (err: any) {
       setError(err.message || 'Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.');
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
     } finally {
       setLoading(false);
     }
@@ -88,9 +98,24 @@ export const AdminLoginPage: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  onVerify={(token) => {
+                    setTurnstileToken(token);
+                    setError(null);
+                  }}
+                  onExpire={() => setTurnstileToken('')}
+                  onError={() => {
+                    setTurnstileToken('');
+                    setError('Güvenlik doğrulaması sırasında bir hata oluştu. Lütfen tekrar deneyin.');
+                  }}
+                />
+              </div>
+
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !turnstileToken}
                 className="w-full py-3 bg-[#2B382D] text-[#FAF9F5] text-xs font-medium tracking-[0.15em] uppercase hover:bg-[#1E261F] transition-all disabled:opacity-50 flex items-center justify-center"
               >
                 <span>{loading ? 'Giriş Yapılıyor...' : 'Panele Giriş Yap'}</span>

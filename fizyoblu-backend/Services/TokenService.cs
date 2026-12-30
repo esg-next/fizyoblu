@@ -22,7 +22,11 @@ public class TokenService : ITokenService
 
     public string GenerateToken(User user)
     {
-        var secret = _config["Jwt:Secret"] ?? "FizyoBluSuperSecretKey2024SecureJwtTokenKeyForPilatesStudio!";
+        var secret = _config["Jwt:Secret"];
+        if (string.IsNullOrWhiteSpace(secret))
+        {
+            throw new InvalidOperationException("Jwt:Secret yapılandırması eksik.");
+        }
         var issuer = _config["Jwt:Issuer"] ?? "FizyoBluApi";
         var audience = _config["Jwt:Audience"] ?? "FizyoBluFrontend";
         var expirationHours = int.TryParse(_config["Jwt:ExpirationHours"], out var hours) ? hours : 24;

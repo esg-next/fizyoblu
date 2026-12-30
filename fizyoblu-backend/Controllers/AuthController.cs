@@ -1,9 +1,11 @@
 using System.Security.Claims;
 using FizyoBlu.Backend.Data;
 using FizyoBlu.Backend.DTOs;
+using FizyoBlu.Backend.Extensions;
 using FizyoBlu.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace FizyoBlu.Backend.Controllers;
@@ -14,16 +16,36 @@ public class AuthController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly ITokenService _tokenService;
+    private readonly ITurnstileService _turnstileService;
 
-    public AuthController(AppDbContext context, ITokenService tokenService)
+    public AuthController(
+        AppDbContext context,
+        ITokenService tokenService,
+        ITurnstileService turnstileService)
     {
         _context = context;
         _tokenService = tokenService;
+        _turnstileService = turnstileService;
     }
 
+    [EnableRateLimiting("auth-login")]
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
+        var turnstileValid = await _turnstileService.VerifyTokenAsync(
+            request.TurnstileToken,
+            HttpContext.GetRealClientIp(),
+            cancellationToken);
+
+        if (!turnstileValid)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = "Güvenlik doğrulaması başarısız. Lütfen doğrulamayı tamamlayıp tekrar deneyin."
+            });
+        }
+
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
 

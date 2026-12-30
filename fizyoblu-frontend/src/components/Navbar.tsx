@@ -151,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings, branches }) => {
                         {/* Dynamic Branches Grid */}
                         {displayBranches.length > 0 ? (
                           <div className="grid grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
-                            {displayBranches.map((b) => (
+                            {displayBranches.map((b, index) => (
                               <Link
                                 key={b.id}
                                 to={`/subeler#sube-${b.id}`}
@@ -163,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings, branches }) => {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <h4 className="font-serif text-[16px] font-medium text-[#1B1E1C] group-hover/item:text-[#2B382D] truncate">
-                                    {b.name}
+                                    {index + 1} - {b.name}
                                   </h4>
                                   <p className="text-[12px] text-[#7A756B] truncate">
                                     {[b.district, b.city].filter(Boolean).join(' • ')}
@@ -277,14 +277,16 @@ export const Navbar: React.FC<NavbarProps> = ({ settings, branches }) => {
                     {mobileBranchesOpen && (
                       <div className="pl-3 pr-1 py-2 space-y-2 bg-[#F3EFE6]/60 rounded-xs mt-1">
                         {displayBranches.length > 0 ? (
-                          displayBranches.map((b) => (
+                          displayBranches.map((b, index) => (
                             <Link
                               key={b.id}
                               to={`/subeler#sube-${b.id}`}
                               onClick={() => setIsOpen(false)}
                               className="block py-1.5 text-xs text-[#444] hover:text-[#3B4C3E]"
                             >
-                              <span className="font-medium text-[#1B1E1C] block">{b.name}</span>
+                              <span className="font-medium text-[#1B1E1C] block">
+                                {index + 1} - {b.name}
+                              </span>
                               <span className="text-[11px] text-[#777]">
                                 {[b.district, b.city].filter(Boolean).join(' • ')}
                               </span>

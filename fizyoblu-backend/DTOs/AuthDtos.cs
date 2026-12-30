@@ -4,7 +4,8 @@ namespace FizyoBlu.Backend.DTOs;
 
 public record LoginRequest(
     [Required][EmailAddress] string Email,
-    [Required] string Password
+    [Required] string Password,
+    string? TurnstileToken = null
 );
 
 public record AuthUserResponse(

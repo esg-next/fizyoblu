@@ -55,7 +55,7 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
   const heroTitle = settings?.hero_title || 'Hareketin İyileştirici Gücüyle Bedeninizi Keşfedin';
   const heroSubtitle =
     settings?.hero_subtitle ||
-    'Uzman fizyoterapistler rehberliğinde kişiselleştirilmiş klinik pilates, manuel terapi ve postür rehabilitasyonu.';
+    'Uzman fizyoterapistler rehberliğinde kişiselleştirilmiş klinik pilates, reformer pilates ve postür rehabilitasyonu.';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
   const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
 
@@ -128,11 +128,11 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
                   <div className="h-11 sm:h-12 w-full bg-[#EAE5DA] rounded-xs" />
                   <div className="h-11 sm:h-12 w-4/5 bg-[#EAE5DA] rounded-xs" />
                 </div>
-                <div className="pt-1 space-y-2.5 max-w-xl">
+                <div className="pt-1 space-y-2.5 max-w-2xl">
                   <div className="h-3 w-28 bg-[#EAE5DA] rounded-xs" />
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                     {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className="h-[58px] bg-[#EFECE5] border border-[#E6E0D4]" />
+                      <div key={i} className="h-[76px] bg-[#EFECE5] border border-[#E6E0D4]" />
                     ))}
                   </div>
                 </div>
@@ -174,9 +174,9 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
                   </p>
                 )}
 
-              {/* Şubelerimiz - Hero Small Cards right above CTA */}
+              {/* Şubelerimiz - Hero Branch Cards right above CTA */}
               <div className="pt-1">
-                <div className="flex items-center justify-between mb-2.5 max-w-xl">
+                <div className="flex items-center justify-between mb-3 max-w-2xl">
                   <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6B7566]">
                     ŞUBELERİMİZ
                   </span>
@@ -189,28 +189,28 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 max-w-xl">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 max-w-2xl">
                   {orderedBranches.map((item) => (
                     <Link
                       key={item.num}
                       to={item.branch ? `/subeler#sube-${item.branch.id}` : '/subeler'}
-                      className="group p-2.5 sm:px-3 bg-white/95 hover:bg-[#F3EFE6] border border-[#DDD6C8] hover:border-[#2B382D] transition-all duration-200 flex items-center justify-between shadow-2xs hover:shadow-xs"
+                      className="group p-3.5 sm:px-4 sm:py-3.5 min-h-[76px] bg-white/95 hover:bg-[#F3EFE6] border border-[#DDD6C8] hover:border-[#2B382D] transition-all duration-200 flex items-center justify-between shadow-2xs hover:shadow-xs"
                     >
-                      <div className="min-w-0 pr-1.5">
+                      <div className="min-w-0 pr-2">
                         <div className="flex items-center space-x-1.5">
-                          <span className="font-mono text-[10px] text-[#8A8477] group-hover:text-[#2B382D] font-medium shrink-0">
+                          <span className="font-mono text-[11px] text-[#8A8477] group-hover:text-[#2B382D] font-medium shrink-0">
                             {item.num}
                           </span>
-                          <span className="font-serif text-[15px] sm:text-[16px] font-medium text-[#1B1E1C] group-hover:text-[#2B382D] truncate">
+                          <span className="font-serif text-[17px] sm:text-[18px] font-medium text-[#1B1E1C] group-hover:text-[#2B382D] truncate">
                             {item.title}
                           </span>
                         </div>
-                        <span className="text-[10px] tracking-wide text-[#736E65] font-light truncate flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-2.5 h-2.5 text-[#8A8477] shrink-0" />
+                        <span className="text-[11px] tracking-wide text-[#736E65] font-light truncate flex items-center gap-1 mt-1">
+                          <MapPin className="w-3 h-3 text-[#8A8477] shrink-0" />
                           <span className="truncate">{item.subtitle}</span>
                         </span>
                       </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#8A8477] group-hover:text-[#2B382D] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight className="w-4 h-4 text-[#8A8477] group-hover:text-[#2B382D] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
                   ))}
                 </div>
@@ -340,7 +340,7 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
               </h3>
               <p className="font-sans text-[15px] text-[#6A655C] leading-relaxed">
                 {settings?.home_pillar2_desc ||
-                  'Klinik pilates, reformer, manuel terapi ve kinezyolojik bantlama ile bedeninize en uygun, hedefe odaklı medikal planlama yapılır.'}
+                  'Klinik pilates, reformer pilates ve kinezyolojik bantlama ile bedeninize en uygun, hedefe odaklı medikal planlama yapılır.'}
               </p>
             </div>
 

@@ -22,7 +22,7 @@ export const ServicesPage: React.FC = () => {
     <>
       <SEO
         title="Hizmetlerimiz"
-        description="Fizyoterapist eşliğinde klinik reformer pilates, skolyoz terapisi, duruş bozuklukları ve manuel terapi seansları."
+        description="Fizyoterapist eşliğinde klinik reformer pilates, skolyoz terapisi, duruş bozuklukları ve postür analizi seansları."
       />
 
       <section className="pt-36 pb-20 bg-[#FAF9F5] border-b border-[#E8E4DC]">

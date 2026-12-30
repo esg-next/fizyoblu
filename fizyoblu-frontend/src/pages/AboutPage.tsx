@@ -24,7 +24,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ settings, settingsReady = 
     'FizyoBlu Sağlıklı Yaşam Merkezi, Fizyoterapist Selçuk Atakan Şener tarafından “Dün olduğundan daha iyi ol” sloganıyla 2018 yılında Çukurambar, Ankara’da kurulmuştur.';
   const storyP2 =
     settings?.about_story_p2 ||
-    'Merkezimizde; klinik pilates, reformer pilates, hamile pilatesi, manuel terapi, postür analizi, kinezyolojik bantlama, sporcu sağlığı ile MS, Parkinson ve diğer nörolojik hastalıkların rehabilitasyonu hizmetleri sunulmaktadır.';
+    'Merkezimizde; klinik pilates, reformer pilates, hamile pilatesi, postür analizi, kinezyolojik bantlama ve sporcu sağlığı hizmetleri sunulmaktadır.';
   const aboutImage =
     settings?.about_image ||
     'https://images.unsplash.com/photo-1717500252297-b09508db7ceb?auto=format&fit=crop&w=1200&q=80';
@@ -180,7 +180,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ settings, settingsReady = 
               <span className="font-serif text-2xl text-[#3B4C3E] block">Fzt. Selçuk Atakan Şener</span>
               <h3 className="font-serif text-xl text-[#1B1E1C]">Kurucu & Fizyoterapist</h3>
               <p className="font-sans text-[15px] text-[#6A655C] leading-relaxed">
-                Kişiye özel postür analizi, klinik reformer pilates ve nörolojik rehabilitasyonda uzman rehberlik.
+                Kişiye özel postür analizi, klinik reformer pilates ve omurga sağlığında uzman rehberlik.
               </p>
             </div>
 

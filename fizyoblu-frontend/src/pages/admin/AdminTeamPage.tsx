@@ -235,7 +235,7 @@ export const AdminTeamPage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="Klinik Pilates, Omurga Rehabilitasyonu, Manuel Terapi"
+                  placeholder="Klinik Pilates, Reformer Pilates, Postür Analizi"
                   value={editing.specialities || ''}
                   onChange={(e) => setEditing({ ...editing, specialities: e.target.value })}
                   className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"

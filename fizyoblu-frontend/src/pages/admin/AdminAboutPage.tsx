@@ -145,7 +145,7 @@ export const AdminAboutPage: React.FC = () => {
                     rows={4}
                     value={
                       settings.about_story_p2 ??
-                      'Merkezimizde; klinik pilates, reformer pilates, hamile pilatesi, manuel terapi, postür analizi, kinezyolojik bantlama, sporcu sağlığı ile nörolojik hastalıkların rehabilitasyonu hizmetleri sunulmaktadır.'
+                      'Merkezimizde; klinik pilates, reformer pilates, hamile pilatesi, postür analizi, kinezyolojik bantlama ve sporcu sağlığı hizmetleri sunulmaktadır.'
                     }
                     onChange={(e) => handleChange('about_story_p2', e.target.value)}
                     className="w-full border border-[#DDD8CE] px-3 py-2 text-xs focus:outline-none focus:border-[#2B382D]"

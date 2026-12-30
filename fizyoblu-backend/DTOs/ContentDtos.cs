@@ -235,7 +235,8 @@ public record CreateContactMessageRequest(
     [MaxLength(30)] string Phone,
     string? InterestedService,
     string? PreferredBranch,
-    [Required][MaxLength(2000)] string Message
+    [Required][MaxLength(2000)] string Message,
+    string? TurnstileToken = null
 );
 
 public record UpdateContactMessageStatusRequest(

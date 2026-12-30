@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Phone, Mail, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '../components/TurnstileWidget';
 import { api } from '../services/api';
 import type { Branch, SiteSettings } from '../types';
 
@@ -19,9 +20,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
     message: ''
   });
 
+  const [turnstileToken, setTurnstileToken] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   const phone = settings?.contact_phone || '+90 (212) 444 89 20';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
@@ -30,11 +33,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!turnstileToken) {
+      setError('Lütfen güvenlik doğrulamasını tamamlayın.');
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
 
     try {
-      const res = await api.sendContactMessage(formData);
+      const res = await api.sendContactMessage({ ...formData, turnstileToken });
       if (res.success) {
         setSubmitted(true);
         setFormData({
@@ -45,9 +53,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
           preferredBranch: '',
           message: ''
         });
+        setTurnstileToken('');
+        turnstileRef.current?.reset();
       }
     } catch (err: any) {
       setError(err.message || 'Mesaj iletilirken bir sorun oluştu.');
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
     } finally {
       setSubmitting(false);
     }
@@ -225,7 +237,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
                         <option value="">Seçiniz (Opsiyonel)</option>
                         <option value="Klinik Pilates">Klinik Pilates</option>
                         <option value="Reformer Pilates">Reformer Pilates</option>
-                        <option value="Manuel Terapi">Manuel Terapi</option>
                         <option value="Skolyoz Egzersizleri">Skolyoz & Omurga Egzersizleri</option>
                         <option value="Hamile Pilatesi">Hamile Pilatesi</option>
                         <option value="Postür Analizi">Postür Analizi</option>
@@ -262,9 +273,24 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
                     />
                   </div>
 
+                  <div>
+                    <TurnstileWidget
+                      ref={turnstileRef}
+                      onVerify={(token) => {
+                        setTurnstileToken(token);
+                        setError(null);
+                      }}
+                      onExpire={() => setTurnstileToken('')}
+                      onError={() => {
+                        setTurnstileToken('');
+                        setError('Güvenlik doğrulaması sırasında bir hata oluştu. Lütfen tekrar deneyin.');
+                      }}
+                    />
+                  </div>
+
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || !turnstileToken}
                     className="w-full py-3.5 bg-[#2B382D] text-[#FAF9F5] text-xs font-medium tracking-[0.15em] uppercase hover:bg-[#1E261F] transition-all disabled:opacity-50"
                   >
                     {submitting ? 'Gönderiliyor...' : 'Mesajı İlet'}

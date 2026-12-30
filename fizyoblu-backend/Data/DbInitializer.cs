@@ -10,8 +10,12 @@ public static class DbInitializer
         // 1. Seed Admin User (Idempotent)
         if (!await context.Users.AnyAsync())
         {
-            var adminEmail = config["AdminUser:Email"] ?? "admin@fizyoblu.com";
-            var adminPassword = config["AdminUser:Password"] ?? "FizyoBlu2024!";
+            var adminEmail = config["AdminUser:Email"];
+            var adminPassword = config["AdminUser:Password"];
+            if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+            {
+                throw new InvalidOperationException("AdminUser:Email ve AdminUser:Password yapılandırmaları zorunludur.");
+            }
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword);
 
             context.Users.Add(new User
@@ -36,7 +40,7 @@ public static class DbInitializer
             new() { Key = "site_founded_year", Value = "2018", Group = "General" },
             new() { Key = "site_founded_location", Value = "Çukurambar, Ankara", Group = "General" },
             new() { Key = "founder_quote", Value = "10 derste farkı hissedecek, 20 derste farkı görecek ve 30 derste farklı bir bedene sahip olacaksınız. — Joseph Pilates", Group = "General" },
-            new() { Key = "site_description", Value = "FizyoBlu Sağlıklı Yaşam Merkezi, 2018 yılında Ankara Çukurambar'da Fzt. Selçuk Atakan Şener tarafından 'Dün olduğundan daha iyi ol' vizyonuyla kurulmuştur. Kişiye özel klinik pilates, reformer, hamile pilatesi ve manuel terapi sunmaktadır.", Group = "General" },
+            new() { Key = "site_description", Value = "FizyoBlu Sağlıklı Yaşam Merkezi, 2018 yılında Ankara Çukurambar'da Fzt. Selçuk Atakan Şener tarafından 'Dün olduğundan daha iyi ol' vizyonuyla kurulmuştur. Kişiye özel klinik pilates, reformer, hamile pilatesi ve postür analizi sunmaktadır.", Group = "General" },
             new() { Key = "logo_text", Value = "FIZYOBLU", Group = "General" },
             new() { Key = "site_logo", Value = "/logo/fizyoblu-logo-complete.svg", Group = "General" },
             new() { Key = "site_logo_dark", Value = "/logo/fizyoblu-logo-complete.svg", Group = "General" },
@@ -64,7 +68,7 @@ public static class DbInitializer
 
             // SEO
             new() { Key = "meta_title", Value = "FizyoBlu | Sağlıklı Yaşam Merkezi - Çukurambar Ankara", Group = "SEO" },
-            new() { Key = "meta_description", Value = "Ankara Çukurambar'da uzman fizyoterapist eşliğinde klinik pilates, reformer, hamile pilatesi, manuel terapi ve postür analizi." }
+            new() { Key = "meta_description", Value = "Ankara Çukurambar'da uzman fizyoterapist eşliğinde klinik pilates, reformer, hamile pilatesi ve postür analizi." }
         };
 
         foreach (var s in defaultSettings)
@@ -106,9 +110,9 @@ public static class DbInitializer
             {
                 FullName = "Fzt. Selçuk Atakan Şener",
                 Title = "Kurucu & Fizyoterapist",
-                Bio = "FizyoBlu Sağlıklı Yaşam Merkezi'nin kurucusudur. 2018 yılında Ankara Çukurambar'da 'Dün olduğundan daha iyi ol' felsefesiyle yola çıkan Şener, klinik pilates, reformer pilates, kişisel postür analizi, manuel terapi ve nörolojik rehabilitasyon alanlarında danışanlarına kanıta dayalı fizyoterapi yaklaşımlarıyla rehberlik etmektedir.",
+                Bio = "FizyoBlu Sağlıklı Yaşam Merkezi'nin kurucusudur. 2018 yılında Ankara Çukurambar'da 'Dün olduğundan daha iyi ol' felsefesiyle yola çıkan Şener, klinik pilates, reformer pilates, kişisel postür analizi ve sporcu sağlığı alanlarında danışanlarına kanıta dayalı fizyoterapi yaklaşımlarıyla rehberlik etmektedir.",
                 ImageUrl = "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=80",
-                Specialities = "Klinik Pilates, Postür Analizi, Manuel Terapi, Nörolojik Rehabilitasyon, Sporcu Sağlığı",
+                Specialities = "Klinik Pilates, Reformer Pilates, Postür Analizi, Sporcu Sağlığı",
                 Instagram = "fizyoblucukurambar",
                 LinkedIn = null,
                 Order = 1,
@@ -186,33 +190,6 @@ Temel Faydaları:
             },
             new()
             {
-                Title = "Manuel Terapi",
-                Slug = "manuel-terapi",
-                Summary = "Kas, bağ ve eklem bölümlerindeki hareket kısıtlarının mobilizasyon ve manipülasyon teknikleriyle, yalnızca eller kullanılarak giderilmesi.",
-                Description = @"Manuel Terapi, vücudumuzda hareket sistemi elemanlarından kas, bağ ve eklem bölümlerinin etkilenmesiyle ortaya çıkan ağrı ve hareket kısıtlarının mobilizasyon ve manipülasyon teknikleri ile giderilmesini sağlayan ve yalnızca eller kullanılarak yapılan bir yöntemdir.
-
-Danışanın detaylı postüral analizinden sonra kişiye özel olarak alanında eğitim almış uzman fizyoterapistler tarafından bilimselliği kanıtlanmış teknikler ile uygulanır.
-
-Özellikleri:
-- Problemli bölgeye doğrudan yapıldığı için klasik uygulamalara göre daha kısa sürede yanıt verir.
-- Vücudun kendi mekanizmaları kullanılarak yalnızca el uygulamaları ile gerçekleştirildiği için doğaldır.
-
-Uygulandığı Alanlar ve Rahatsızlıklar:
-- Bel fıtığı, bel kayması ve faset eklem blokajları gibi bel rahatsızlıklarında,
-- Boyun fıtığı, boyun düzleşmesi ve buna bağlı baş ağrılarının giderilmesinde,
-- Donuk omuz ve impingement (sıkışma) sendromu gibi omuz rahatsızlıklarında,
-- Karpal tünel sendromu, tarsal tünel sendromu, morton sendromu ve topuk dikeni gibi el ve ayak bileği problemlerinde,
-- Kalça çıkığı, piriformis sendromu gibi kalça rahatsızlıklarında ve kalça protezi sonrası rehabilitasyonda,
-- Tenisçi dirseği, golfçü dirseği, menisküs yırtılmaları, çapraz bağ yırtıkları gibi diz ve dirsek rahatsızlıklarında ve diz protezi sonrası rehabilitasyonda başarıyla uygulanmaktadır.",
-                ImageUrl = "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
-                Order = 4,
-                IsActive = true,
-                IsFeatured = true,
-                ComplianceNotes = "Mevzuat İnceleme Notu: Metin içerisindeki 'başarı oranı çok yüksek' ve 'tedavi sağlandığı için' gibi sağlık mevzuatı ve reklam denetimi açısından değerlendirilmesi gereken ifadeler mevzuat ve hekim kontrolü gerektirmektedir.",
-                MetaDescription = "Manuel terapi, eklem ve kas kısıtlılıklarında alanında uzman fizyoterapistler tarafından yalnızca eller kullanılarak uygulanan bilimsel yöntemdir."
-            },
-            new()
-            {
                 Title = "Postür Analizi",
                 Slug = "postur-analizi",
                 Summary = "Vücut diziliş ve duruşunun optimum olup olmadığının kontrolü ve mevcut postüral deviasyonlara uygun düzeltici program belirlenmesi.",
@@ -271,20 +248,6 @@ FizyoBlu'da bu problemlerin çözümü ve önlenmesi için yapılan spor dalı v
                 IsActive = true,
                 IsFeatured = false,
                 MetaDescription = "Sporcu sağlığı kapsamında amatör ve profesyonel sporculara yönelik kişisel fizyoterapi ve koruyucu egzersiz planları sunulur."
-            },
-            new()
-            {
-                Title = "Nörolojik Rehabilitasyon",
-                Slug = "norolojik-rehabilitasyon",
-                Summary = "MS (Multipl Skleroz), Parkinson ve diğer nörolojik hastalıklara yönelik uzman fizyoterapistler eşliğinde rehabilitasyon hizmeti.",
-                Description = @"FizyoBlu Sağlıklı Yaşam Merkezi bünyesinde; MS (Multipl Skleroz), Parkinson ve diğer nörolojik hastalıkların rehabilitasyonu hizmetleri uzman fizyoterapistlerimiz eşliğinde verilmektedir.
-
-Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi almak için lütfen merkezimizle iletişime geçiniz.",
-                ImageUrl = "https://images.unsplash.com/photo-1768507423533-b87b62769758?auto=format&fit=crop&w=1200&q=80",
-                Order = 8,
-                IsActive = true,
-                IsFeatured = false,
-                MetaDescription = "MS, Parkinson ve diğer nörolojik hastalıkların rehabilitasyonu hizmeti FizyoBlu Sağlıklı Yaşam Merkezi'nde uzman kadro ile sunulmaktadır."
             }
         };
 
@@ -302,8 +265,7 @@ Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi a
         var categories = new List<Category>
         {
             new() { Name = "Kadın Sağlığı & Pilates", Slug = "kadin-sagligi", Description = "Hamilelik, doğum öncesi ve sonrası medikal pilates yaklaşımları." },
-            new() { Name = "Klinik Pilates", Slug = "klinik-pilates", Description = "Omurga sağlığı, fıtık, postür ve medikal egzersiz bilgileri." },
-            new() { Name = "Manuel Terapi & Fizyoterapi", Slug = "manuel-terapi", Description = "Kas-iskelet sistemi, eklem mobilizasyonu ve manuel yöntemler." }
+            new() { Name = "Klinik Pilates", Slug = "klinik-pilates", Description = "Omurga sağlığı, fıtık, postür ve medikal egzersiz bilgileri." }
         };
 
         foreach (var cat in categories)
@@ -317,7 +279,6 @@ Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi a
 
         var kadinSagligiCat = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "kadin-sagligi");
         var klinikCat = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "klinik-pilates");
-        var manuelCat = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "manuel-terapi");
 
         // 7. Seed Blog Posts from Word Docs (Idempotent: Checks by Slug)
         // 7.1. Hamile Pilatesi (from BLOG-hamile pilatesi.docx) -> Published
@@ -384,36 +345,6 @@ Kişiye özel değerlendirme ve seans planlaması hakkında ayrıntılı bilgi a
                 IsFeatured = false,
                 ComplianceNotes = "Mevzuat İnceleme Uyarısı: Belgede yer alan 'korumak ve tedavi etmek amacıyla', 'birçok rahatsızlığın tedavisinde' ve 'obezite hastaları da pilates ile tedavi edilebilmektedir' gibi doğrudan tıbbi tedavi ve garanti içeren ifadeler 1219 sayılı Kanun ve Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Yönetmeliği uyarınca doğrudan yayınlanamaz. Metin uzman hekim/mevzuat kontrolü tamamlanana kadar taslak statüsünde tutulmalıdır.",
                 PublishedAt = DateTime.UtcNow.AddDays(-2)
-            });
-        }
-
-        // 7.3. Manuel Terapi Nedir? (from BLOG-manuel terapi nedir.docx) -> Draft (Health claims compliance check)
-        var manuelPost = await context.BlogPosts.FirstOrDefaultAsync(b => b.Slug == "manuel-terapi-nedir");
-        if (manuelPost == null)
-        {
-            context.BlogPosts.Add(new BlogPost
-            {
-                Title = "Manuel Terapi Nedir? Amaçları ve Uygulama Esasları",
-                Slug = "manuel-terapi-nedir",
-                Summary = "Fizyoterapistlerin ellerini kullanarak omurga, kas ve iskelet sistemi üzerinde uyguladığı eklem mobilizasyon ve manipülasyon teknikleri.",
-                Content = @"<p>Fizyoterapistlerin ellerini kullanarak omurga, kas ve iskelet sistemi üzerinde belirli manevralar ve hareketler yaparak uyguladığı klinik yaklaşımlara manuel terapi denir.</p>
-<h3>Manuel Terapinin Amacı Nedir?</h3>
-<p>Manuel terapinin temel amacı; bozulmuş olan eklem dizilimini ve kas disfonksiyonlarını tespit etmek, tespit edilen bu biyomekanik bozuklukları bilimsel el uygulamaları ile normalize etmektir.</p>
-<p>Manuel terapi; omurga ve çevre dokulardaki kaslara, tendonlara, bağlara, eklem kapsüllerine ve kemik-kıkırdak yapılarına çeşitli kontrollü kuvvetler uygulayarak omurga ve eklemlerin doğal hareket yeteneğini yeniden kazanması, biyomekanik dengenin kurulması ve buna bağlı ağrıların hafifletilmesi amacıyla gerçekleştirilir.</p>
-<h3>Uygulama Aşamaları Nelerdir?</h3>
-<p>Seans süreci; danışanın doğru pozisyonlanması, kas gevşemesinin sağlanması, eklem mobilizasyonu ve gerekli durumlarda manipülasyon işlemlerinin ardından tamamlanır.</p>
-<h3>Kimler Tarafından Uygulanabilir?</h3>
-<p>Manuel terapi, yalnızca bu alanda özel akademik ve klinik eğitim almış lisanslı fizyoterapistler veya uzman hekimler tarafından uygulanmalıdır.</p>",
-                CoverImageUrl = "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
-                CategoryId = manuelCat?.Id,
-                Author = "Fzt. Selçuk Atakan Şener",
-                ReadTimeMinutes = 3,
-                MetaTitle = "Manuel Terapi Nedir? Kimler Uygulayabilir? | FizyoBlu",
-                MetaDescription = "Manuel terapi nedir, hangi amaçlarla uygulanır ve aşamaları nelerdir? Fizyoterapist bakış açısıyla manuel terapi.",
-                IsPublished = false, // Sağlık mevzuatı incelemesi bekleyen TASLAK
-                IsFeatured = false,
-                ComplianceNotes = "Mevzuat İnceleme Uyarısı: 'Tedavi edilmesini sağlayan' ve 'elle tedavi sağlandığı için' gibi kesin tedavi edicilik bildiren sağlık iddiaları mevzuat denetimi ve uzman hekim kontrolü gerektirdiğinden taslak olarak işaretlenmiştir.",
-                PublishedAt = DateTime.UtcNow.AddDays(-1)
             });
         }
 
