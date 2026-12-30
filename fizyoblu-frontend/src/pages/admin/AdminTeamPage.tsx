@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ImageUploader } from '../../components/ImageUploader';
-import { api, getAssetUrl } from '../../services/api';
+import { TeamAvatar } from '../../components/TeamAvatar';
+import { api } from '../../services/api';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import type { TeamMember } from '../../types';
 
@@ -120,10 +121,12 @@ export const AdminTeamPage: React.FC = () => {
               {team.map((m) => (
                 <tr key={m.id} className="hover:bg-[#FAF9F6]">
                   <td className="py-2.5 px-4">
-                    <img
-                      src={getAssetUrl(m.imageUrl)}
+                    <TeamAvatar
+                      src={m.imageUrl}
                       alt={m.fullName}
-                      className="w-10 h-10 object-cover rounded-full bg-neutral-100"
+                      compact
+                      className="w-10 h-10 rounded-full"
+                      imgClassName="w-10 h-10 object-cover rounded-full bg-neutral-100"
                     />
                   </td>
                   <td className="py-2.5 px-4 font-medium text-[#1B1E1C]">{m.fullName}</td>
@@ -210,7 +213,7 @@ export const AdminTeamPage: React.FC = () => {
               </div>
 
               <ImageUploader
-                label="Fotoğraf *"
+                label="Fotoğraf (Opsiyonel)"
                 value={editing.imageUrl || ''}
                 onChange={(url) => setEditing({ ...editing, imageUrl: url })}
                 category="Ekip"

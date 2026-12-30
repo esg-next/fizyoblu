@@ -20,7 +20,7 @@ public class BlogPost
     public string Content { get; set; } = string.Empty; // HTML from TipTap
 
     [MaxLength(500)]
-    public string CoverImageUrl { get; set; } = string.Empty;
+    public string? CoverImageUrl { get; set; }
 
     public int? CategoryId { get; set; }
     public Category? Category { get; set; }

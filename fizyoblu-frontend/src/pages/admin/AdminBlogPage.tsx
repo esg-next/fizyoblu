@@ -3,7 +3,7 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { TipTapEditor } from '../../components/TipTapEditor';
 import { ImageUploader } from '../../components/ImageUploader';
 import { api, getAssetUrl } from '../../services/api';
-import { Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, ImageOff } from 'lucide-react';
 import type { BlogPost, Category } from '../../types';
 
 export const AdminBlogPage: React.FC = () => {
@@ -132,11 +132,17 @@ export const AdminBlogPage: React.FC = () => {
               {posts.map((p) => (
                 <tr key={p.id} className="hover:bg-[#FAF9F6]">
                   <td className="py-2.5 px-4">
-                    <img
-                      src={getAssetUrl(p.coverImageUrl)}
-                      alt=""
-                      className="w-12 h-8 object-cover bg-neutral-100"
-                    />
+                    {p.coverImageUrl ? (
+                      <img
+                        src={getAssetUrl(p.coverImageUrl)}
+                        alt=""
+                        className="w-12 h-8 object-cover bg-neutral-100"
+                      />
+                    ) : (
+                      <div className="w-12 h-8 bg-[#EFECE5] border border-[#E0DCD3] flex items-center justify-center text-[#9A958C]">
+                        <ImageOff className="w-3.5 h-3.5" />
+                      </div>
+                    )}
                   </td>
                   <td className="py-2.5 px-4 font-medium text-[#1B1E1C] max-w-xs truncate">{p.title}</td>
                   <td className="py-2.5 px-4 text-[#7A756B]">{p.categoryName || '-'}</td>
@@ -262,7 +268,7 @@ export const AdminBlogPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                 <div className="sm:col-span-2">
                   <ImageUploader
-                    label="Kapak Görseli *"
+                    label="Kapak Görseli (Opsiyonel)"
                     value={editing.coverImageUrl || ''}
                     onChange={(url) => setEditing({ ...editing, coverImageUrl: url })}
                     category="Blog"

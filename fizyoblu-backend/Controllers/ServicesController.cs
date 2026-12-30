@@ -108,7 +108,7 @@ public class ServicesController : ControllerBase
             Slug = slug,
             Summary = request.Summary?.Trim() ?? string.Empty,
             Description = request.Description,
-            ImageUrl = request.ImageUrl ?? "",
+            ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim(),
             Order = request.Order,
             IsActive = request.IsActive,
             IsFeatured = request.IsFeatured,
@@ -144,7 +144,7 @@ public class ServicesController : ControllerBase
         service.Slug = targetSlug;
         service.Summary = request.Summary?.Trim() ?? string.Empty;
         service.Description = request.Description;
-        service.ImageUrl = request.ImageUrl ?? service.ImageUrl;
+        service.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         service.Order = request.Order;
         service.IsActive = request.IsActive;
         service.IsFeatured = request.IsFeatured;

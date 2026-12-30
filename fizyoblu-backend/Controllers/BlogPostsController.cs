@@ -132,7 +132,7 @@ public class BlogPostsController : ControllerBase
             Slug = slug,
             Summary = request.Summary?.Trim() ?? string.Empty,
             Content = request.Content,
-            CoverImageUrl = request.CoverImageUrl.Trim(),
+            CoverImageUrl = string.IsNullOrWhiteSpace(request.CoverImageUrl) ? null : request.CoverImageUrl.Trim(),
             CategoryId = request.CategoryId,
             Author = string.IsNullOrWhiteSpace(request.Author) ? "FizyoBlu Uzman Ekibi" : request.Author.Trim(),
             ReadTimeMinutes = request.ReadTimeMinutes > 0 ? request.ReadTimeMinutes : 4,
@@ -171,7 +171,7 @@ public class BlogPostsController : ControllerBase
         post.Slug = targetSlug;
         post.Summary = request.Summary?.Trim() ?? string.Empty;
         post.Content = request.Content;
-        post.CoverImageUrl = request.CoverImageUrl.Trim();
+        post.CoverImageUrl = string.IsNullOrWhiteSpace(request.CoverImageUrl) ? null : request.CoverImageUrl.Trim();
         post.CategoryId = request.CategoryId;
         post.Author = string.IsNullOrWhiteSpace(request.Author) ? post.Author : request.Author.Trim();
         post.ReadTimeMinutes = request.ReadTimeMinutes;

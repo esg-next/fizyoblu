@@ -57,7 +57,7 @@ public class TeamMembersController : ControllerBase
             FullName = request.FullName.Trim(),
             Title = request.Title.Trim(),
             Bio = request.Bio.Trim(),
-            ImageUrl = request.ImageUrl.Trim(),
+            ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim(),
             Specialities = request.Specialities?.Trim(),
             Instagram = request.Instagram?.Trim(),
             LinkedIn = request.LinkedIn?.Trim(),
@@ -85,7 +85,7 @@ public class TeamMembersController : ControllerBase
         member.FullName = request.FullName.Trim();
         member.Title = request.Title.Trim();
         member.Bio = request.Bio.Trim();
-        member.ImageUrl = request.ImageUrl.Trim();
+        member.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         member.Specialities = request.Specialities?.Trim();
         member.Instagram = request.Instagram?.Trim();
         member.LinkedIn = request.LinkedIn?.Trim();

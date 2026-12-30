@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SEO } from '../components/SEO';
-import { api, getAssetUrl } from '../services/api';
+import { TeamAvatar } from '../components/TeamAvatar';
+import { api } from '../services/api';
 import type { TeamMember } from '../types';
 
 export const TeamPage: React.FC = () => {
@@ -47,12 +48,11 @@ export const TeamPage: React.FC = () => {
                 <div key={member.id} className="group flex flex-col justify-between">
                   <div>
                     <div className="aspect-[3/4] overflow-hidden bg-[#ECE8E0] mb-5">
-                      <img
-                        src={getAssetUrl(member.imageUrl)}
+                      <TeamAvatar
+                        src={member.imageUrl}
                         alt={member.fullName}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
+                        className="w-full h-full"
+                        imgClassName="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
                       />
                     </div>
                     <h2 className="font-serif text-2xl text-[#1B1E1C]">{member.fullName}</h2>

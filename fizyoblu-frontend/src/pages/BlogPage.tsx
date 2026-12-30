@@ -115,13 +115,19 @@ export const BlogPage: React.FC = () => {
                   <article key={post.id} className="group flex flex-col justify-between">
                     <div>
                       <div className="aspect-[16/10] overflow-hidden bg-[#ECE8E0] mb-5">
-                        <img
-                          src={getAssetUrl(post.coverImageUrl)}
-                          alt={post.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        />
+                        {post.coverImageUrl ? (
+                          <img
+                            src={getAssetUrl(post.coverImageUrl)}
+                            alt={post.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-[0.2em] text-[#7A756B]">
+                            FizyoBlu
+                          </div>
+                        )}
                       </div>
                       {post.categoryName && (
                         <span className="text-[10px] tracking-[0.2em] uppercase text-[#6B7566] font-semibold block mb-1">

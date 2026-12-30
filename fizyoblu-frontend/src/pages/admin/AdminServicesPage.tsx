@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ImageUploader } from '../../components/ImageUploader';
 import { api, getAssetUrl } from '../../services/api';
-import { Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, ImageOff } from 'lucide-react';
 import type { Service } from '../../types';
 
 export const AdminServicesPage: React.FC = () => {
@@ -123,11 +123,17 @@ export const AdminServicesPage: React.FC = () => {
               {services.map((s) => (
                 <tr key={s.id} className="hover:bg-[#FAF9F6]">
                   <td className="py-2.5 px-4">
-                    <img
-                      src={getAssetUrl(s.imageUrl) || 'https://images.unsplash.com/photo-1717500252709-05a73fc4f1da?auto=format&fit=crop&w=1200&q=80'}
-                      alt=""
-                      className="w-12 h-8 object-cover bg-neutral-100"
-                    />
+                    {s.imageUrl ? (
+                      <img
+                        src={getAssetUrl(s.imageUrl)}
+                        alt=""
+                        className="w-12 h-8 object-cover bg-neutral-100"
+                      />
+                    ) : (
+                      <div className="w-12 h-8 bg-[#EFECE5] border border-[#E0DCD3] flex items-center justify-center text-[#9A958C]">
+                        <ImageOff className="w-3.5 h-3.5" />
+                      </div>
+                    )}
                   </td>
                   <td className="py-2.5 px-4 font-medium text-[#1B1E1C]">
                     <div>{s.title}</div>

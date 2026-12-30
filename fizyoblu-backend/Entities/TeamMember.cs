@@ -17,7 +17,7 @@ public class TeamMember
     public string Bio { get; set; } = string.Empty;
 
     [MaxLength(500)]
-    public string ImageUrl { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
 
     [MaxLength(200)]
     public string? Specialities { get; set; }

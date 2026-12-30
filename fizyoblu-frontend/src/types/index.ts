@@ -4,7 +4,7 @@ export interface Service {
   slug: string;
   summary: string;
   description: string;
-  imageUrl: string;
+  imageUrl?: string | null;
   order: number;
   isActive: boolean;
   isFeatured: boolean;
@@ -24,7 +24,7 @@ export interface Branch {
   workingHours: string;
   googleMapsUrl: string;
   embedMapUrl?: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   order: number;
   isActive: boolean;
 }
@@ -34,7 +34,7 @@ export interface TeamMember {
   fullName: string;
   title: string;
   bio: string;
-  imageUrl: string;
+  imageUrl?: string | null;
   specialities?: string;
   instagram?: string;
   linkedIn?: string;
@@ -56,7 +56,7 @@ export interface BlogPost {
   slug: string;
   summary: string;
   content: string;
-  coverImageUrl: string;
+  coverImageUrl?: string | null;
   categoryId?: number;
   categoryName?: string;
   categorySlug?: string;

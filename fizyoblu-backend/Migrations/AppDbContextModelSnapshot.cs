@@ -47,7 +47,6 @@ namespace fizyoblu_backend.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("CoverImageUrl")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
@@ -321,7 +320,6 @@ namespace fizyoblu_backend.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
@@ -466,7 +464,6 @@ namespace fizyoblu_backend.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 

@@ -57,7 +57,7 @@ export const BlogDetailPage: React.FC = () => {
       <SEO
         title={post.metaTitle || post.title}
         description={post.metaDescription || post.summary}
-        ogImage={post.coverImageUrl}
+        ogImage={post.coverImageUrl || undefined}
         type="article"
       />
 

@@ -66,7 +66,7 @@ public class BranchesController : ControllerBase
             WorkingHours = request.WorkingHours?.Trim() ?? string.Empty,
             GoogleMapsUrl = request.GoogleMapsUrl?.Trim() ?? string.Empty,
             EmbedMapUrl = request.EmbedMapUrl?.Trim(),
-            ImageUrl = request.ImageUrl,
+            ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim(),
             Order = request.Order,
             IsActive = request.IsActive,
             CreatedAt = DateTime.UtcNow
@@ -98,7 +98,7 @@ public class BranchesController : ControllerBase
         branch.WorkingHours = request.WorkingHours?.Trim() ?? string.Empty;
         branch.GoogleMapsUrl = request.GoogleMapsUrl?.Trim() ?? string.Empty;
         branch.EmbedMapUrl = request.EmbedMapUrl?.Trim();
-        branch.ImageUrl = request.ImageUrl ?? branch.ImageUrl;
+        branch.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         branch.Order = request.Order;
         branch.IsActive = request.IsActive;
 

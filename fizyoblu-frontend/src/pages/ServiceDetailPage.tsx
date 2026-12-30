@@ -58,7 +58,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ settings }
       <SEO
         title={service.title}
         description={service.metaDescription || service.summary}
-        ogImage={service.imageUrl}
+        ogImage={service.imageUrl || undefined}
       />
 
       <article className="pt-36 pb-24 bg-[#FAF9F5]">

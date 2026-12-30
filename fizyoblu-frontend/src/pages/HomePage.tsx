@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, ShieldCheck, Activity, Award, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { TeamAvatar } from '../components/TeamAvatar';
 import { api, getAssetUrl } from '../services/api';
 import type { Service, Branch, TeamMember, BlogPost, MediaItem, SiteSettings } from '../types';
 
@@ -497,12 +498,11 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
             {team.map((member) => (
               <div key={member.id} className="group">
                 <div className="aspect-[3/4] overflow-hidden bg-[#ECE8E0] mb-4">
-                  <img
-                    src={getAssetUrl(member.imageUrl)}
+                  <TeamAvatar
+                    src={member.imageUrl}
                     alt={member.fullName}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
+                    className="w-full h-full"
+                    imgClassName="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
                   />
                 </div>
                 <h3 className="font-serif text-lg text-[#1B1E1C]">{member.fullName}</h3>
@@ -545,13 +545,19 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
                 <article key={post.id} className="group flex flex-col justify-between">
                   <div>
                     <div className="aspect-[16/10] overflow-hidden bg-[#E2DDCF] mb-4">
-                      <img
-                        src={getAssetUrl(post.coverImageUrl)}
-                        alt={post.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
+                      {post.coverImageUrl ? (
+                        <img
+                          src={getAssetUrl(post.coverImageUrl)}
+                          alt={post.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-[0.2em] text-[#7A756B]">
+                          FizyoBlu
+                        </div>
+                      )}
                     </div>
                     {post.categoryName && (
                       <span className="text-[10px] tracking-[0.2em] uppercase text-[#736E65] font-medium block mb-1">

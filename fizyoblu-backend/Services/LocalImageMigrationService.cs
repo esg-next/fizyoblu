@@ -56,16 +56,16 @@ public class LocalImageMigrationService : ILocalImageMigrationService
         var mediaItems = await _context.Media.Where(m => m.Url.StartsWith("/uploads/")).ToListAsync(cancellationToken);
         Collect(mediaItems.Select(m => m.Url));
 
-        var services = await _context.Services.Where(s => s.ImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
+        var services = await _context.Services.Where(s => s.ImageUrl != null && s.ImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
         Collect(services.Select(s => s.ImageUrl));
 
         var branches = await _context.Branches.Where(b => b.ImageUrl != null && b.ImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
         Collect(branches.Select(b => b.ImageUrl));
 
-        var teamMembers = await _context.TeamMembers.Where(t => t.ImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
+        var teamMembers = await _context.TeamMembers.Where(t => t.ImageUrl != null && t.ImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
         Collect(teamMembers.Select(t => t.ImageUrl));
 
-        var blogPosts = await _context.BlogPosts.Where(p => p.CoverImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
+        var blogPosts = await _context.BlogPosts.Where(p => p.CoverImageUrl != null && p.CoverImageUrl.StartsWith("/uploads/")).ToListAsync(cancellationToken);
         Collect(blogPosts.Select(p => p.CoverImageUrl));
 
         var siteSettings = await _context.SiteSettings.Where(s => s.Value.StartsWith("/uploads/")).ToListAsync(cancellationToken);
@@ -146,7 +146,7 @@ public class LocalImageMigrationService : ILocalImageMigrationService
 
             foreach (var svc in services)
             {
-                if (urlMap.TryGetValue(svc.ImageUrl, out var s)) svc.ImageUrl = s.Url;
+                if (svc.ImageUrl != null && urlMap.TryGetValue(svc.ImageUrl, out var s)) svc.ImageUrl = s.Url;
             }
 
             foreach (var b in branches)
@@ -156,12 +156,12 @@ public class LocalImageMigrationService : ILocalImageMigrationService
 
             foreach (var tm in teamMembers)
             {
-                if (urlMap.TryGetValue(tm.ImageUrl, out var s)) tm.ImageUrl = s.Url;
+                if (tm.ImageUrl != null && urlMap.TryGetValue(tm.ImageUrl, out var s)) tm.ImageUrl = s.Url;
             }
 
             foreach (var bp in blogPosts)
             {
-                if (urlMap.TryGetValue(bp.CoverImageUrl, out var s)) bp.CoverImageUrl = s.Url;
+                if (bp.CoverImageUrl != null && urlMap.TryGetValue(bp.CoverImageUrl, out var s)) bp.CoverImageUrl = s.Url;
             }
 
             foreach (var st in siteSettings)

@@ -20,7 +20,7 @@ public class ServiceItem
     public string Description { get; set; } = string.Empty;
 
     [MaxLength(500)]
-    public string ImageUrl { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
 
     public int Order { get; set; } = 0;
     public bool IsActive { get; set; } = true;
