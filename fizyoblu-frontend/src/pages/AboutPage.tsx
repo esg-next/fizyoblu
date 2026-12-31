@@ -2,6 +2,7 @@ import React from 'react';
 import { SEO } from '../components/SEO';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { getAssetUrl } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { SiteSettings } from '../types';
 
 interface AboutPageProps {
@@ -11,7 +12,6 @@ interface AboutPageProps {
 
 export const AboutPage: React.FC<AboutPageProps> = ({ settings, settingsReady = true }) => {
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
-  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
 
   const title = settings?.about_title || '“Dün Olduğundan Daha İyi Ol”';
   const subtitle =
@@ -203,7 +203,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ settings, settingsReady = 
             </p>
             <div className="pt-2">
               <a
-                href={`https://wa.me/${cleanWhatsapp}?text=Merhaba,%20FizyoBlu%20Çukurambar%20merkezinizde%20postür%20analizi%20ve%20klinik%20pilates%20hakkında%20bilgi%20almak%20istiyorum.`}
+                href={getWhatsAppUrl(
+                  whatsapp,
+                  'Merhaba, FizyoBlu Çukurambar merkezinizde postür analizi ve klinik pilates hakkında bilgi almak istiyorum.'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center px-6 py-3 bg-[#2B382D] text-[#FAF9F5] text-xs font-medium tracking-wider uppercase hover:bg-[#1E261F] transition-all"

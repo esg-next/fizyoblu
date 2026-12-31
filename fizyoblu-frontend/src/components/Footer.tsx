@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { getAssetUrl } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { SiteSettings, Branch } from '../types';
 
 interface FooterProps {
@@ -15,7 +16,6 @@ export const Footer: React.FC<FooterProps> = ({ settings, branches, settingsRead
   const phone = settings?.contact_phone || '+90 (212) 444 89 20';
   const email = settings?.contact_email || 'info@fizyoblu.com';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
-  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
   const footerLogoSrc =
     settings?.site_logo_dark &&
     settings.site_logo_dark !== '/logo/fizyoblu-logo-complete-white.svg' &&
@@ -157,7 +157,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, branches, settingsRead
               </a>
               <div className="pt-3">
                 <a
-                  href={`https://wa.me/${cleanWhatsapp}`}
+                  href={getWhatsAppUrl(whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center text-xs tracking-wider uppercase text-[#B5C2B4] hover:text-white"

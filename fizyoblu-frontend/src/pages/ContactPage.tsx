@@ -3,6 +3,7 @@ import { Phone, Mail, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { TurnstileWidget, type TurnstileWidgetHandle } from '../components/TurnstileWidget';
 import { api } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { Branch, SiteSettings } from '../types';
 
 interface ContactPageProps {
@@ -28,7 +29,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
 
   const phone = settings?.contact_phone || '+90 (212) 444 89 20';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
-  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
   const email = settings?.contact_email || 'info@fizyoblu.com';
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -101,7 +101,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings, branches }) 
               {/* Fast action button */}
               <div>
                 <a
-                  href={`https://wa.me/${cleanWhatsapp}?text=Merhaba,%20klinik%20pilates%20seanslarınız%20hakkında%20bilgi%20almak%20istiyorum.`}
+                  href={getWhatsAppUrl(
+                    whatsapp,
+                    'Merhaba, klinik pilates seanslarınız hakkında bilgi almak istiyorum.'
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center px-6 py-4 bg-[#2B382D] text-[#FAF9F5] text-xs font-medium tracking-[0.15em] uppercase hover:bg-[#1E261F] transition-all"

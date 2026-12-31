@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { api, getAssetUrl } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { Service, SiteSettings } from '../types';
 
 interface ServiceDetailPageProps {
@@ -31,7 +32,6 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ settings }
   }, [slug]);
 
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
-  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
 
   if (loading) {
     return (
@@ -112,7 +112,10 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ settings }
             </div>
 
             <a
-              href={`https://wa.me/${cleanWhatsapp}?text=Merhaba,%20${encodeURIComponent(service.title)}%20hizmetiniz%20hakkında%20bilgi%20almak%20istiyorum.`}
+              href={getWhatsAppUrl(
+                whatsapp,
+                `Merhaba, ${service.title} hizmetiniz hakkında bilgi almak istiyorum.`
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 inline-flex items-center px-6 py-3.5 bg-[#2B382D] text-[#FAF9F5] text-xs font-medium tracking-[0.15em] uppercase hover:bg-[#1E261F] transition-all"

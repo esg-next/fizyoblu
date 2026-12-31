@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { api } from '../../services/api';
+import { getWhatsAppUrl } from '../../utils/whatsapp';
 import { Mail, Check, Trash2, ArrowUpRight, X } from 'lucide-react';
 import type { ContactMessage } from '../../types';
 
@@ -222,7 +223,7 @@ export const AdminMessagesPage: React.FC = () => {
               {/* Fast reply actions */}
               <div className="pt-4 flex flex-wrap items-center gap-3">
                 <a
-                  href={`https://wa.me/${activeMessage.phone.replace(/[^0-9]/g, '')}`}
+                  href={getWhatsAppUrl(activeMessage.phone)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center px-4 py-2 bg-[#2B382D] text-[#FAF9F5] text-xs uppercase tracking-wider"

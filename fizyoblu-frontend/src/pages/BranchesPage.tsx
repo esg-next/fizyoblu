@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Phone, ArrowUpRight, Clock, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { api, getAssetUrl } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { Branch } from '../types';
 
 export const BranchesPage: React.FC = () => {
@@ -94,7 +95,7 @@ export const BranchesPage: React.FC = () => {
 
                     <div className="pt-6 border-t border-[#E4DECFA0] flex flex-wrap items-center gap-4 text-xs font-medium tracking-wider uppercase">
                       <a
-                        href={`https://wa.me/${b.whatsApp.replace(/[^0-9]/g, '')}`}
+                        href={getWhatsAppUrl(b.whatsApp)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center px-5 py-2.5 bg-[#2B382D] text-[#FAF9F5] hover:bg-[#1E261F] transition-colors"

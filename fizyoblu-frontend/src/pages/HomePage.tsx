@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight, ShieldCheck, Activity, Award, MapPin } from '
 import { SEO } from '../components/SEO';
 import { TeamAvatar } from '../components/TeamAvatar';
 import { api, getAssetUrl } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { Service, Branch, TeamMember, BlogPost, MediaItem, SiteSettings } from '../types';
 
 function toTitleCaseTr(str: string): string {
@@ -58,7 +59,6 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
     settings?.hero_subtitle ||
     'Uzman fizyoterapistler rehberliğinde kişiselleştirilmiş klinik pilates, reformer pilates ve postür rehabilitasyonu.';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
-  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
 
   // Priority map ensures default order matches user preference:
   // 1) Çukurambar 2) Öveçler 3) Yenimahalle 4) Hoşdere 5) Kayseri 6) Bursa
@@ -219,7 +219,10 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
 
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <a
-                  href={`https://wa.me/${cleanWhatsapp}?text=Merhaba,%20FizyoBlu%20klinik%20pilates%20seansları%20hakkında%20bilgi%20almak%20istiyorum.`}
+                  href={getWhatsAppUrl(
+                    whatsapp,
+                    'Merhaba, FizyoBlu klinik pilates seansları hakkında bilgi almak istiyorum.'
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center px-7 py-3.5 bg-[#2B382D] text-[#FAF9F5] text-xs font-medium tracking-[0.15em] uppercase hover:bg-[#1E261F] transition-all"
@@ -450,7 +453,7 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
                   </a>
                   <span className="text-[#C5BFB4]">•</span>
                   <a
-                    href={`https://wa.me/${b.whatsApp.replace(/[^0-9]/g, '')}`}
+                    href={getWhatsAppUrl(b.whatsApp)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[#2B382D] hover:underline flex items-center"
@@ -635,7 +638,7 @@ export const HomePage: React.FC<HomePageProps> = ({ settings, branches, settings
           </p>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href={`https://wa.me/${cleanWhatsapp}`}
+              href={getWhatsAppUrl(whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 bg-[#FAF9F5] text-[#1B1E1C] text-xs font-medium tracking-[0.15em] uppercase hover:bg-[#EAE5D9] transition-colors"

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, Phone, ChevronDown, MapPin } from 'lucide-react';
 import { getAssetUrl } from '../services/api';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 import type { SiteSettings, Branch } from '../types';
 
 interface NavbarProps {
@@ -58,7 +59,6 @@ export const Navbar: React.FC<NavbarProps> = ({ settings, branches }) => {
 
   const phone = settings?.contact_phone || '+90 (312) 284 89 20';
   const whatsapp = settings?.contact_whatsapp || '+90 (532) 123 45 67';
-  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '');
   const logoSrc =
     settings?.site_logo && settings.site_logo !== '/logo/fizyoblu-logo-complete.svg'
       ? getAssetUrl(settings.site_logo)
@@ -226,7 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings, branches }) => {
           </a>
 
           <a
-            href={`https://wa.me/${cleanWhatsapp}`}
+            href={getWhatsAppUrl(whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center px-4 py-2 border border-[#3B4C3E] text-xs font-medium tracking-wider text-[#3B4C3E] hover:bg-[#3B4C3E] hover:text-[#FAF9F5] transition-all"
@@ -331,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings, branches }) => {
               {phone}
             </a>
             <a
-              href={`https://wa.me/${cleanWhatsapp}`}
+              href={getWhatsAppUrl(whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center py-2.5 px-4 bg-[#3B4C3E] text-[#FAF9F5] text-xs tracking-wider uppercase font-medium"
